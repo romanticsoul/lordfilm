@@ -17,7 +17,7 @@ export function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${fontSans.variable} ${fontMono.variable} antialiased`}>
+      <body className={`${fontSans.className} ${fontMono.variable} antialiased`}>
         <Header />
         {children}
       </body>

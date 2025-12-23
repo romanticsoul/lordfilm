@@ -1,12 +1,15 @@
 import { ROUTES } from "@shared/config/routes"
 import { Link } from "@shared/ui/link"
 
+import { SearchInput } from "./search-input"
+
 export function Header() {
   return (
     <header className="border-b py-4">
-      <div className="container grid-cols-12">
+      <div className="container grid grid-cols-12 items-center gap-6">
         <Logo />
         <NavigationMenu />
+        <SearchInput className="col-span-3" />
       </div>
     </header>
   )
@@ -14,7 +17,7 @@ export function Header() {
 
 function Logo() {
   return (
-    <Link className="text-2xl font-black select-none" href={ROUTES.HOME}>
+    <Link className="col-span-3 text-2xl font-black select-none" href={ROUTES.HOME}>
       LORDFILM
     </Link>
   )
@@ -22,12 +25,12 @@ function Logo() {
 
 function NavigationMenu() {
   return (
-    <nav>
-      <Link href={ROUTES.MOVIES}></Link>
-      <Link href={ROUTES.SERIES}></Link>
-      <Link href={ROUTES.CARTOON}></Link>
-      <Link href={ROUTES.ANIMATED_SERIES}></Link>
-      <Link href={ROUTES.ANIME}></Link>
+    <nav className="col-span-6 flex gap-8 *:font-medium">
+      <Link href={ROUTES.MOVIES}>Фильмы</Link>
+      <Link href={ROUTES.SERIES}>Сериалы</Link>
+      <Link href={ROUTES.CARTOON}>Мультфильмы</Link>
+      <Link href={ROUTES.ANIMATED_SERIES}>Мультсериалы</Link>
+      <Link href={ROUTES.ANIME}>Аниме</Link>
     </nav>
   )
 }
