@@ -1,5 +1,4 @@
 import { type Media, MediaGrid } from "@entities/media"
-import { Badge } from "@shared/ui/badge"
 
 import { getWatchPlayerHeading } from "../model/seo"
 import { WatchDetails } from "./watch-details"
@@ -30,13 +29,10 @@ export function WatchPage({ media, similar }: WatchPageProps) {
           >
             {getWatchPlayerHeading(media)}
           </h2>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="max-w-2xl text-sm text-pretty text-muted-foreground">
-              Плеер появится в следующих версиях LORDFILM — источники видео ещё
-              подключаются.
-            </p>
-            <Badge variant="outline">Скоро</Badge>
-          </div>
+          <p className="max-w-3xl text-sm text-pretty text-muted-foreground">
+            Если возникли проблемы при просмотре — попробуйте другой плеер. Реклама в
+            плеерах не наша: она относится к источникам видео.
+          </p>
         </div>
         <WatchPlayer media={media} />
       </section>
