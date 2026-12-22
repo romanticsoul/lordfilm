@@ -1,4 +1,4 @@
-export const PERSON_PAGE_SIZE = 24
+export const PERSON_PAGE_SIZE = 20
 
 export type PersonSearch = {
   p?: number

@@ -12,7 +12,7 @@ import type { Person, PersonFilmographyResponse } from "../model/types"
 
 import { mapPersonDetail, mapPersonFilmographyResponse } from "./map-poiskkino"
 
-const DEFAULT_FILMOGRAPHY_LIMIT = 24
+const DEFAULT_FILMOGRAPHY_LIMIT = 20
 
 function clampInteger(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min

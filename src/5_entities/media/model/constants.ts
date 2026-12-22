@@ -24,7 +24,7 @@ export const TYPE_COLLECTION: Record<MediaType, string> = {
   anime: "anime",
 }
 
-export const MEDIA_PAGE_SIZE = 10
+export const MEDIA_PAGE_SIZE = 20
 
 export const STATUS_LABEL: Record<MediaStatus, string> = {
   completed: "Завершён",
