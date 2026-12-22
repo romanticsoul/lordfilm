@@ -1,36 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LORDFILM
 
-## Getting Started
+Онлайн-кинотеатр: фильмы, сериалы, мультфильмы и аниме. Каталог работает на реальных
+данных через отдельный HTTP API-слой `poiskkino-api` (проект `../poiskkino-sync/api`).
 
-First, run the development server:
+## Стек
+
+- **TanStack Start** + **TanStack Router** (file-based routing, типизированные search params, SSR)
+- **React 19** + **Vite 8** + **Nitro**
+- **Tailwind CSS v4** + **shadcn/ui** (Base UI, стиль `base-maia`) + **Tabler Icons**
+- **FSD-структура**: `src/1_app` … `src/6_shared`
+
+## Запуск
+
+Сначала поднимите API каталога (он читает общую SQLite-базу из `poiskkino-sync`):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd ../poiskkino-sync
+bun run api          # http://127.0.0.1:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Затем запустите сайт:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+bun install
+bun run dev          # http://localhost:3000
+bun run build        # сборка в .output
+bun run start        # production-сервер (bun .output/server/index.mjs)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Если API запущен на другом адресе, задайте `POISKKINO_API_URL` в `.env` (см.
+`.env.example`).
 
-## Learn More
+## Проверки
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+bun check          # проверка типов (встроенный TypeScript от Bun)
+bun lint           # линт + type-aware правила
+bun fmt --check    # проверка форматирования
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Данные
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Все запросы к каталогу идут на стороне сервера через `createServerFn` (TanStack Start
+server functions) — браузер не обращается к API напрямую:
 
-## Deploy on Vercel
+- `src/6_shared/api/poiskkino/` — транспортный слой: DTO-типы и
+  `client.server.ts` с «сырым» `requestPoiskkino`, обработкой ошибок и таймаутом;
+- `src/5_entities/media/api/server-fns.ts` — server functions для списка/поиска,
+  карточки, похожих тайтлов, подборок для главной и live-подсказок поиска;
+- `src/5_entities/media/api/map-poiskkino.ts` — адаптер DTO API → доменная модель
+  `Media` (`GetMediaParams` → query-параметры `/v1/movies`, пагинация `page/limit`,
+  жанры, фильтры ПоискКино `+`/`!`, сортировки);
+- функции `src/5_entities/media/api/get-*.ts` — обёртки, которыми пользуются
+  route-loader’ы и страницы;
+- `src/6_shared/api/poiskkino/client.server.ts` читает `POISKKINO_API_URL`
+  (по умолчанию `http://127.0.0.1:3001`) только внутри серверных функций.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Что уже подключено:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- главная: популярные тайтлы в hero (по голосам), топ-10 по рейтингу среди
+  популярных фильмов/сериалов, ряды по типам, реальный счётчик тайтлов;
+- коллекции (`/movies`, `/series`, `/cartoon`, `/anime`, региональные, студийные,
+  «Про войну» и др.) с фильтрами по жанру/году/сортировке и пагинацией;
+- полнотекстовый поиск `/search?q=...` через FTS5 API + фильтры;
+- подсказки в шапке с debounce и запросом к API по мере ввода;
+- карточка `/watch/$slug`: описание, рейтинги КП/IMDb, голоса, режиссёр, актёры
+  с фото и ролями (профессиями), страны, жанры, студия, статус,
+  сезоны/эпизоды (счётчики), топ-250, блок «Смотрите также»;
+- «Смотрите также» повторяет механику старого сайта: универсальный запрос к
+  `/v1/movies` с тем же типом, странами, первыми двумя жанрами (через `+`),
+  рейтингом КП 6–10, годом ±5 и исключением текущего тайтла (через `!`),
+  затем случайная выборка 5 из 30 кандидатов;
+- страница актёров и создателей `/watch/$slug/people`: полный список участников,
+  сгруппированный по ролям (актёры, режиссёры, сценаристы, продюсеры и т.д.),
+  с кнопкой возврата к фильму и ссылками на страницы персон;
+- страница персоны `/person/$slug`: фото, профессии, доступные биографические
+  данные, факты и пагинированная фильмография с ролями и ссылками на тайтлы;
+- SEO: self-referencing canonical для каждой страницы (включая `?p=` у
+  пагинации), Open Graph/Twitter, JSON-LD `Movie`/`TVSeries` с `actor` и
+  `director`, `BreadcrumbList`, `CollectionPage` + `ItemList` для списка
+  участников и `ProfilePage` + `Person` для страниц персон;
+- ПоискКино отдаёт фото персон и профессию (`actor`, `director`, ...), но не
+  имена персонажей; поэтому в карточках показываются фото и роли-профессии,
+  без выдуманных имён героев;
+- плеер пока остаётся заглушкой — источники видео ещё не подключены.
+
+## Структура
+
+- `src/routes/` — файловые маршруты TanStack Router (`/`, `/$collection`, `/search`, `/watch/$slug`, `/watch/$slug/people`, `/person/$slug`)
+- `src/1_app/` — shell документа, провайдеры темы, глобальные стили
+- `src/2_pages/` — страницы: `home`, `collection`, `search`, `watch`, `person`, `not-found`, `error`
+- `src/3_widgets/` — `header`, `footer`
+- `src/4_features/` — фильтры, пагинация, форма поиска, переключатель темы
+- `src/5_entities/` — доменные модели, API-адаптеры и UI: `media`, `person`
+- `src/6_shared/` — UI-кит shadcn, утилиты, конфиг сайта, транспортный клиент API
+
+## Переменные окружения
+
+- `POISKKINO_API_URL` — адрес API каталога на сервере (по умолчанию
+  `http://127.0.0.1:3001`);
+- `VITE_SITE_URL` — публичный адрес сайта для canonical/Open Graph (по умолчанию
+  `http://localhost:3000`).
+
+## Дальше
+
+- подключить плеер/источники видео;
+- вывести сезоны и эпизоды из API на странице сериала (данные уже приходят в
+  карточке, но UI пока показывает только счётчики);
+- перевести справочник жанров/годов и подборки на `/v1/facets` и `/v1/genres`;
+- добавить динамические подборки из `/v1/collections` и биографические поля
+  персон из `person_profiles`, когда соответствующие таблицы API будут
+  обогащены.

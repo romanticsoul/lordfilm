@@ -1,0 +1,98 @@
+[run]
+# Always execute CLIs and package.json scripts on the Bun runtime instead of Node.js.
+bun = true
+
+[lint]
+typeAware = true
+typeCheck = true
+maxWarnings = 0
+ignorePatterns = [
+  ".next/",
+  ".output/",
+  ".tanstack/",
+  "dist/",
+  "node_modules/",
+  "out/",
+  "build/",
+  "next-env.d.ts",
+  "src/routeTree.gen.ts",
+]
+
+[lint.categories]
+correctness = "error"
+suspicious = "warn"
+perf = "warn"
+
+[lint.settings.react]
+version = "19.3"
+
+[lint.rules]
+eqeqeq = ["error", "always", { null = "ignore" }]
+"no-console" = ["warn", { allow = ["warn", "error"] }]
+"prefer-const" = "error"
+"import/no-unassigned-import" = ["warn", { allow = ["**/*.css"] }]
+"react/react-in-jsx-scope" = "off"
+"react-perf/*" = "off"
+"@typescript-eslint/await-thenable" = "error"
+"@typescript-eslint/consistent-type-imports" = [
+  "error",
+  { fixStyle = "separate-type-imports", prefer = "type-imports" },
+]
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/no-floating-promises" = "error"
+"@typescript-eslint/no-misused-promises" = "error"
+"react-hooks/exhaustive-deps" = "warn"
+"react-hooks/rules-of-hooks" = "error"
+
+[[lint.overrides]]
+files = ["src/6_shared/ui/**"]
+rules = { "jsx-a11y/click-events-have-key-events" = "off", "jsx-a11y/no-noninteractive-element-interactions" = "off", "jsx-a11y/prefer-tag-over-role" = "off" }
+
+
+[[lint.overrides]]
+files = ["src/routes/**"]
+rules = { "@typescript-eslint/only-throw-error" = "off" }
+
+[fmt]
+printWidth = 90
+semi = false
+singleQuote = false
+tabWidth = 2
+trailingComma = "all"
+sortPackageJson = { sortScripts = true }
+ignorePatterns = [
+  ".next/",
+  ".output/",
+  ".tanstack/",
+  "dist/",
+  "node_modules/",
+  "out/",
+  "build/",
+  "next-env.d.ts",
+  "src/routeTree.gen.ts",
+  "bun.lock",
+]
+
+[fmt.sortImports]
+internalPattern = [
+  "@app/",
+  "@pages/",
+  "@widgets/",
+  "@features/",
+  "@entities/",
+  "@shared/",
+  "@/",
+]
+groups = [
+  "type-import",
+  ["value-builtin", "value-external"],
+  "type-internal",
+  "value-internal",
+  ["type-parent", "type-sibling", "type-index"],
+  ["value-parent", "value-sibling", "value-index"],
+  "unknown",
+]
+
+[fmt.sortTailwindcss]
+stylesheet = "./src/1_app/style/globals.css"
+functions = ["cn", "cva", "clsx", "twMerge"]
