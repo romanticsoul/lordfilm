@@ -2,7 +2,7 @@ import type { MediaCollection } from "./collections"
 import type { GetMediaParams, MediaSort } from "./types"
 
 import { createGenreSlug } from "../lib/slug"
-import { MEDIA_PAGE_SIZE, SORT_OPTIONS, YEAR_OPTIONS } from "./constants"
+import { MEDIA_PAGE_SIZE, QUALITY_FILTERS, SORT_OPTIONS, YEAR_OPTIONS } from "./constants"
 
 const GENRES = [
   "боевик",
@@ -129,6 +129,7 @@ export function buildCollectionMediaParams(
   const selectedGenres = genreName ? [genreName] : []
 
   return {
+    ...QUALITY_FILTERS,
     types: collection.filters.types,
     // Базовый жанр подборки — обязательный, выбранный пользователем — любой из списка.
     requiredGenres: baseGenres?.length ? baseGenres : undefined,

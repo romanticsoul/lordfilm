@@ -35,6 +35,12 @@ export const STATUS_LABEL: Record<MediaStatus, string> = {
   "post-production": "Постпродакшн",
 }
 
+export const QUALITY_FILTERS = {
+  ratingImdbFrom: 7,
+  ratingImdbTo: 10,
+  votesKpFrom: 1000,
+} as const
+
 export const ADULT_EXCLUDED_GENRES = ["для взрослых"] as const
 
 export const NON_FICTION_EXCLUDED_GENRES = [

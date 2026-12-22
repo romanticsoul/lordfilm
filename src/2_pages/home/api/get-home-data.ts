@@ -4,6 +4,7 @@ import {
   getMedia,
   getTopRatedMedia,
   type Media,
+  QUALITY_FILTERS,
 } from "@entities/media"
 
 export type HomeRow = {
@@ -34,9 +35,7 @@ async function getHomeRow(slug: string, title: string): Promise<HomeRow> {
   const currentYear = new Date().getFullYear()
   const response = await getMedia({
     ...collection.filters,
-    ratingImdbFrom: 7,
-    ratingImdbTo: 10,
-    votesKpFrom: 1000,
+    ...QUALITY_FILTERS,
     yearFrom: currentYear - 2,
     yearTo: currentYear,
     sort: "default",
