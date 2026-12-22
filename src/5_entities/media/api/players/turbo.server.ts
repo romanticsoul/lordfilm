@@ -10,28 +10,12 @@ function getTurboEmbedUrl(): string {
   )
 }
 
-// Turbo кодирует ID Кинопоиска в base64 без padding и разворачивает строку.
-function encodeTurboContentId(kinopoiskId: number): string {
-  const encoded = Buffer.from(String(kinopoiskId), "utf8")
-    .toString("base64")
-    .replace(/=+$/, "")
-
-  let result = ""
-  for (let index = encoded.length - 1; index >= 0; index -= 1) {
-    result += encoded[index]
-  }
-  return result
-}
-
 export const turboProvider: PlayerProvider = {
   id: "turbo",
   name: "Turbo",
   resolve({ kinopoiskId }: MediaPlayerContext) {
     if (!Number.isSafeInteger(kinopoiskId) || kinopoiskId <= 0) return []
 
-    const contentId = encodeTurboContentId(kinopoiskId)
-    if (!contentId) return []
-
-    return [`${getTurboEmbedUrl()}/content/${contentId}`]
+    return [`${getTurboEmbedUrl()}/kinopoisk/${kinopoiskId}`]
   },
 }
