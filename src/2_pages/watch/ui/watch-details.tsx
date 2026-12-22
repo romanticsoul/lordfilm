@@ -1,7 +1,10 @@
 import { IconCards, IconPlayerPlayFilled, IconTrendingUp } from "@tabler/icons-react"
 import { Link } from "@tanstack/react-router"
+import { Fragment } from "react"
 
 import {
+  createCountryFacetSlug,
+  createGenreSlug,
   formatDuration,
   formatEpisodes,
   formatSeasons,
@@ -30,6 +33,9 @@ export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
     .filter(Boolean)
     .join(" · ")
   const meta = media.isSeries ? seriesMeta : formatDuration(media.durationMinutes)
+  const collectionSlug = TYPE_COLLECTION[media.type]
+  const metaLinkClass =
+    "underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:text-white focus-visible:underline focus-visible:outline-none"
   const breadcrumbs: PageBreadcrumbItem[] = [
     { label: "Главная", link: <Link to="/" /> },
     {
@@ -103,10 +109,52 @@ export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
             </h1>
 
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-white/70">
-              <span>{media.year}</span>
-              <span>{media.countries.join(", ")}</span>
+              <Link
+                to="/$collection/$facet"
+                params={{ collection: collectionSlug, facet: String(media.year) }}
+                className={metaLinkClass}
+              >
+                {media.year}
+              </Link>
+              {media.countries.length > 0 ? (
+                <span>
+                  {media.countries.map((country, index) => (
+                    <Fragment key={country}>
+                      {index > 0 ? ", " : null}
+                      <Link
+                        to="/$collection/$facet"
+                        params={{
+                          collection: collectionSlug,
+                          facet: createCountryFacetSlug(country),
+                        }}
+                        className={metaLinkClass}
+                      >
+                        {country}
+                      </Link>
+                    </Fragment>
+                  ))}
+                </span>
+              ) : null}
               {meta ? <span>{meta}</span> : null}
-              <span>{media.genres.join(", ")}</span>
+              {media.genres.length > 0 ? (
+                <span>
+                  {media.genres.map((genre, index) => (
+                    <Fragment key={genre}>
+                      {index > 0 ? ", " : null}
+                      <Link
+                        to="/$collection/$facet"
+                        params={{
+                          collection: collectionSlug,
+                          facet: createGenreSlug(genre),
+                        }}
+                        className={metaLinkClass}
+                      >
+                        {genre}
+                      </Link>
+                    </Fragment>
+                  ))}
+                </span>
+              ) : null}
             </p>
 
             <p className="max-w-3xl text-sm leading-relaxed text-pretty text-white/80 sm:text-base">

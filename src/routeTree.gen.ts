@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CollectionRouteImport } from './routes/$collection'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as CollectionIndexRouteImport } from './routes/$collection/index'
+import { Route as CollectionFacetRouteImport } from './routes/$collection/$facet'
 import { Route as PersonSlugRouteImport } from './routes/person/$slug'
 import { Route as WatchSlugRouteImport } from './routes/watch/$slug'
 import { Route as WatchSlugIndexRouteImport } from './routes/watch/$slug/index'
@@ -31,6 +33,16 @@ const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
   getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionIndexRoute = CollectionIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CollectionRoute,
+} as any)
+const CollectionFacetRoute = CollectionFacetRouteImport.update({
+  id: '/$facet',
+  path: '/$facet',
+  getParentRoute: () => CollectionRoute,
 } as any)
 const PersonSlugRoute = PersonSlugRouteImport.update({
   id: '/person/$slug',
@@ -55,28 +67,33 @@ const WatchSlugPeopleRoute = WatchSlugPeopleRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$collection': typeof CollectionRoute
+  '/$collection': typeof CollectionRouteWithChildren
   '/search': typeof SearchRoute
+  '/$collection/$facet': typeof CollectionFacetRoute
   '/person/$slug': typeof PersonSlugRoute
   '/watch/$slug': typeof WatchSlugRouteWithChildren
+  '/$collection/': typeof CollectionIndexRoute
   '/watch/$slug/people': typeof WatchSlugPeopleRoute
   '/watch/$slug/': typeof WatchSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$collection': typeof CollectionRoute
   '/search': typeof SearchRoute
+  '/$collection/$facet': typeof CollectionFacetRoute
   '/person/$slug': typeof PersonSlugRoute
+  '/$collection': typeof CollectionIndexRoute
   '/watch/$slug/people': typeof WatchSlugPeopleRoute
   '/watch/$slug': typeof WatchSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$collection': typeof CollectionRoute
+  '/$collection': typeof CollectionRouteWithChildren
   '/search': typeof SearchRoute
+  '/$collection/$facet': typeof CollectionFacetRoute
   '/person/$slug': typeof PersonSlugRoute
   '/watch/$slug': typeof WatchSlugRouteWithChildren
+  '/$collection/': typeof CollectionIndexRoute
   '/watch/$slug/people': typeof WatchSlugPeopleRoute
   '/watch/$slug/': typeof WatchSlugIndexRoute
 }
@@ -86,16 +103,19 @@ export interface FileRouteTypes {
     | '/'
     | '/$collection'
     | '/search'
+    | '/$collection/$facet'
     | '/person/$slug'
     | '/watch/$slug'
+    | '/$collection/'
     | '/watch/$slug/people'
     | '/watch/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/$collection'
     | '/search'
+    | '/$collection/$facet'
     | '/person/$slug'
+    | '/$collection'
     | '/watch/$slug/people'
     | '/watch/$slug'
   id:
@@ -103,15 +123,17 @@ export interface FileRouteTypes {
     | '/'
     | '/$collection'
     | '/search'
+    | '/$collection/$facet'
     | '/person/$slug'
     | '/watch/$slug'
+    | '/$collection/'
     | '/watch/$slug/people'
     | '/watch/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CollectionRoute: typeof CollectionRoute
+  CollectionRoute: typeof CollectionRouteWithChildren
   SearchRoute: typeof SearchRoute
   PersonSlugRoute: typeof PersonSlugRoute
   WatchSlugRoute: typeof WatchSlugRouteWithChildren
@@ -139,6 +161,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/$collection/': {
+      id: '/$collection/'
+      path: '/'
+      fullPath: '/$collection/'
+      preLoaderRoute: typeof CollectionIndexRouteImport
+      parentRoute: typeof CollectionRoute
+    }
+    '/$collection/$facet': {
+      id: '/$collection/$facet'
+      path: '/$facet'
+      fullPath: '/$collection/$facet'
+      preLoaderRoute: typeof CollectionFacetRouteImport
+      parentRoute: typeof CollectionRoute
     }
     '/person/$slug': {
       id: '/person/$slug'
@@ -171,6 +207,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface CollectionRouteChildren {
+  CollectionFacetRoute: typeof CollectionFacetRoute
+  CollectionIndexRoute: typeof CollectionIndexRoute
+}
+
+const CollectionRouteChildren: CollectionRouteChildren = {
+  CollectionFacetRoute: CollectionFacetRoute,
+  CollectionIndexRoute: CollectionIndexRoute,
+}
+
+const CollectionRouteWithChildren = CollectionRoute._addFileChildren(
+  CollectionRouteChildren,
+)
+
 interface WatchSlugRouteChildren {
   WatchSlugPeopleRoute: typeof WatchSlugPeopleRoute
   WatchSlugIndexRoute: typeof WatchSlugIndexRoute
@@ -187,7 +237,7 @@ const WatchSlugRouteWithChildren = WatchSlugRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CollectionRoute: CollectionRoute,
+  CollectionRoute: CollectionRouteWithChildren,
   SearchRoute: SearchRoute,
   PersonSlugRoute: PersonSlugRoute,
   WatchSlugRoute: WatchSlugRouteWithChildren,

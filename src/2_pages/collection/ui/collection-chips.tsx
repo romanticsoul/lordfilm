@@ -5,10 +5,12 @@ import { buttonLinkClass } from "@shared/ui/button-link"
 
 type CollectionChipsProps = {
   collection: MediaCollection
+  activeSlug?: string | null
 }
 
-export function CollectionChips({ collection }: CollectionChipsProps) {
+export function CollectionChips({ collection, activeSlug }: CollectionChipsProps) {
   const chips = getCollectionsByType(collection.type)
+  const currentSlug = activeSlug === undefined ? collection.slug : activeSlug
 
   if (chips.length <= 1) return null
 
@@ -18,7 +20,7 @@ export function CollectionChips({ collection }: CollectionChipsProps) {
       aria-label="Подборки"
     >
       {chips.map((item) => {
-        const isActive = item.slug === collection.slug
+        const isActive = item.slug === currentSlug
 
         return (
           <Link

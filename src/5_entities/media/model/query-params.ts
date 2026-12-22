@@ -47,8 +47,30 @@ export type MediaSearch = {
   p?: number
 }
 
+export type FacetSearch = {
+  p?: number
+}
+
 function getString(value: unknown) {
   return typeof value === "string" ? value : undefined
+}
+
+function parsePage(value: unknown): number | undefined {
+  const rawPage =
+    typeof value === "number"
+      ? value
+      : typeof value === "string"
+        ? Number(value)
+        : Number.NaN
+  if (Number.isFinite(rawPage) && rawPage > 1) return Math.floor(rawPage)
+  return undefined
+}
+
+export function validateFacetSearch(search: Record<string, unknown>): FacetSearch {
+  const result: FacetSearch = {}
+  const page = parsePage(search.p)
+  if (page !== undefined) result.p = page
+  return result
 }
 
 export function validateMediaSearch(search: Record<string, unknown>): MediaSearch {
@@ -69,15 +91,8 @@ export function validateMediaSearch(search: Record<string, unknown>): MediaSearc
   const sort = SORT_OPTIONS.find((option) => option.value === sortValue)?.value
   if (sort) result.s = sort
 
-  const rawPage =
-    typeof search.p === "number"
-      ? search.p
-      : typeof search.p === "string"
-        ? Number(search.p)
-        : Number.NaN
-  if (Number.isFinite(rawPage) && rawPage > 1) {
-    result.p = Math.floor(rawPage)
-  }
+  const page = parsePage(search.p)
+  if (page !== undefined) result.p = page
 
   return result
 }

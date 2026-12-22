@@ -90,6 +90,54 @@ export function createMediaJsonLd(media: Media) {
   }
 }
 
+export function createCollectionJsonLd(options: {
+  name: string
+  description: string
+  path: string
+  items: Media[]
+  breadcrumbs: Array<{ name: string; url: string }>
+}) {
+  const url = options.path.startsWith("http")
+    ? options.path
+    : `${SITE_URL}${options.path}`
+  const listId = `${url}#items`
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumb(`${url}#breadcrumb`, options.breadcrumbs),
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        url,
+        name: options.name,
+        description: options.description,
+        inLanguage: "ru",
+        isPartOf: {
+          "@type": "WebSite",
+          "@id": `${SITE_URL}/#website`,
+          name: SITE_NAME,
+          url: `${SITE_URL}/`,
+        },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        mainEntity: { "@id": listId },
+      },
+      {
+        "@type": "ItemList",
+        "@id": listId,
+        name: options.name,
+        numberOfItems: options.items.length,
+        itemListElement: options.items.map((media, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          url: `${SITE_URL}/watch/${media.slug}`,
+          name: `${media.title} (${media.year})`,
+        })),
+      },
+    ],
+  }
+}
+
 export function createMediaPeopleJsonLd(
   media: Media,
   options: { title: string; description: string },

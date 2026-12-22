@@ -9,6 +9,7 @@ import type {
 
 import { PoiskkinoApiError, requestPoiskkino } from "@shared/api/poiskkino/client.server"
 
+import type { CatalogFacetNames } from "../model/facets"
 import type {
   GetMediaParams,
   Media,
@@ -26,6 +27,30 @@ import {
   mapMediaSummary,
   normalizeGetMediaParams,
 } from "./map-poiskkino"
+
+let facetNamesPromise: Promise<CatalogFacetNames> | null = null
+
+async function loadCatalogFacetNames(): Promise<CatalogFacetNames> {
+  const [genres, countries] = await Promise.all([
+    requestPoiskkino<{ docs: Array<{ name: string }> }>("/v1/genres"),
+    requestPoiskkino<{ docs: Array<{ name: string }> }>("/v1/countries"),
+  ])
+
+  return {
+    genres: genres.docs.map((genre) => genre.name),
+    countries: countries.docs.map((country) => country.name),
+  }
+}
+
+export const catalogFacetNamesServerFn = createServerFn({ method: "GET" })
+  .validator((data: Record<string, unknown> | undefined) => data ?? {})
+  .handler(async (): Promise<CatalogFacetNames> => {
+    facetNamesPromise ??= loadCatalogFacetNames().catch((error: unknown) => {
+      facetNamesPromise = null
+      throw error
+    })
+    return facetNamesPromise
+  })
 
 function clampInteger(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min

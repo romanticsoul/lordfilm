@@ -14,26 +14,52 @@ import { PageBreadcrumb, type PageBreadcrumbItem } from "@shared/ui/page-breadcr
 import { CollectionChips } from "./collection-chips"
 import { CollectionResults } from "./collection-results"
 
+export type CollectionFacetView = {
+  heading: string
+  description: string
+  breadcrumbLabel: string
+}
+
 type CollectionPageProps = {
   collection: MediaCollection
   query: MediaQueryParams
   response: MediaResponse
+  facet?: CollectionFacetView
 }
 
-export function CollectionPage({ collection, query, response }: CollectionPageProps) {
+export function CollectionPage({
+  collection,
+  query,
+  response,
+  facet,
+}: CollectionPageProps) {
   const parentCollection = collection.parentSlug
     ? getCollectionBySlug(collection.parentSlug)
     : null
-  const breadcrumbs: PageBreadcrumbItem[] = [
-    { label: "Главная", link: <Link to="/" /> },
-    parentCollection
-      ? {
-          label: parentCollection.chipTitle,
-          link: <Link to="/$collection" params={{ collection: parentCollection.slug }} />,
-        }
-      : null,
-    { label: collection.chipTitle },
-  ].filter((item): item is PageBreadcrumbItem => item !== null)
+  const breadcrumbs: PageBreadcrumbItem[] = facet
+    ? [
+        { label: "Главная", link: <Link to="/" /> },
+        {
+          label: collection.chipTitle,
+          link: <Link to="/$collection" params={{ collection: collection.slug }} />,
+        },
+        { label: facet.breadcrumbLabel },
+      ]
+    : [
+        { label: "Главная", link: <Link to="/" /> },
+        parentCollection
+          ? {
+              label: parentCollection.chipTitle,
+              link: (
+                <Link to="/$collection" params={{ collection: parentCollection.slug }} />
+              ),
+            }
+          : null,
+        { label: collection.chipTitle },
+      ].filter((item): item is PageBreadcrumbItem => item !== null)
+
+  const heading = facet?.heading ?? collection.title
+  const description = facet?.description ?? collection.description
 
   return (
     <div className="pb-10">
@@ -53,17 +79,20 @@ export function CollectionPage({ collection, query, response }: CollectionPagePr
           <PageBreadcrumb items={breadcrumbs} />
 
           <h1 className="max-w-3xl font-display text-3xl leading-[1.05] font-black tracking-tight text-balance sm:text-4xl lg:text-5xl">
-            {collection.title}
+            {heading}
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground">
-            {collection.description}
+            {description}
           </p>
         </div>
       </section>
 
       <div className="container flex flex-col gap-5 pt-6">
-        <CollectionChips collection={collection} />
-        <CollectionFilters query={query} />
+        <CollectionChips
+          collection={collection}
+          activeSlug={facet ? null : collection.slug}
+        />
+        {facet ? null : <CollectionFilters query={query} />}
       </div>
 
       <CollectionResults collection={collection} query={query} response={response} />

@@ -4,6 +4,7 @@
 export { getFeaturedMedia } from "./api/get-featured-media"
 export { getMedia } from "./api/get-media"
 export { getMediaBySlug } from "./api/get-media-by-slug"
+export { getCatalogFacetNames } from "./api/get-facet-names"
 export { getMediaSimilar } from "./api/get-media-similar"
 export { getTopRatedMedia } from "./api/get-top-rated-media"
 export { searchMediaSuggestions } from "./api/server-fns"
@@ -35,10 +36,22 @@ export {
   getGenreNameBySlug,
   mediaSearchToQuery,
   queryToMediaSearch,
+  validateFacetSearch,
   validateMediaSearch,
+  type FacetSearch,
   type MediaQueryParams,
   type MediaSearch,
 } from "./model/query-params"
+export {
+  buildFacetMediaParams,
+  buildFacetSeo,
+  createCountryFacetSlug,
+  createGenreFacetSlug,
+  resolveMediaFacet,
+  type CatalogFacetNames,
+  type FacetSeo,
+  type MediaFacet,
+} from "./model/facets"
 export type {
   GetMediaParams,
   Media,
@@ -61,6 +74,7 @@ export {
   formatVotes,
 } from "./lib/format-media"
 export { createMediaJsonLd, createMediaPeopleJsonLd } from "./lib/media-json-ld"
+export { createCollectionJsonLd } from "./lib/media-json-ld"
 export { createGenreSlug, createMediaSlug, parseMediaId } from "./lib/slug"
 
 /**
