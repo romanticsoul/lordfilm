@@ -83,7 +83,7 @@ export function WatchInfo({ media }: WatchInfoProps) {
               </Link>
             </div>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-              {media.cast.map((person) => (
+              {media.cast.slice(0, 8).map((person) => (
                 <li key={person.id}>
                   <Link
                     to="/person/$slug"
