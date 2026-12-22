@@ -51,6 +51,9 @@ export function MediaCard({
   const meta = [String(item.year), genres || TYPE_LABEL[item.type]]
     .filter(Boolean)
     .join(" · ")
+  const primaryRole = item.roles?.find((role) => role.key !== "actor")
+  const ageRating = item.ageRating
+  const showAgeBadge = ageRating !== null && ageRating !== undefined && ageRating >= 18
 
   return (
     <article className={cn("group relative", className)}>
@@ -79,11 +82,15 @@ export function MediaCard({
             className="absolute top-2.5 left-2.5 z-10"
           />
 
-          {item.ageRating && item.ageRating >= 18 ? (
-            <MediaAgeBadge
-              age={item.ageRating}
-              className="absolute top-2.5 right-2.5 z-10"
-            />
+          {primaryRole || showAgeBadge ? (
+            <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1">
+              {primaryRole ? (
+                <span className="inline-flex h-5 items-center rounded-full bg-black/75 px-2 text-[11px] font-semibold text-white backdrop-blur-sm">
+                  {primaryRole.label}
+                </span>
+              ) : null}
+              {showAgeBadge ? <MediaAgeBadge age={ageRating} /> : null}
+            </div>
           ) : null}
 
           {rank !== undefined ? (
@@ -110,18 +117,6 @@ export function MediaCard({
             {item.title}
           </h3>
           <p className="truncate text-xs font-medium text-muted-foreground">{meta}</p>
-          {item.roles?.length ? (
-            <div className="flex flex-wrap gap-1">
-              {item.roles.map((role) => (
-                <span
-                  key={role.key}
-                  className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground"
-                >
-                  {role.label}
-                </span>
-              ))}
-            </div>
-          ) : null}
         </div>
       </Link>
     </article>
