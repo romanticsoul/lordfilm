@@ -16,6 +16,8 @@ export function WatchPage({ media, similar }: WatchPageProps) {
     <div className="pb-10">
       <WatchDetails media={media} hasSimilar={similar.length > 0} />
 
+      <WatchInfo media={media} />
+
       <section id="player" className="container scroll-mt-20 py-6">
         <SectionHeading
           title="Смотреть онлайн"
@@ -24,8 +26,6 @@ export function WatchPage({ media, similar }: WatchPageProps) {
         />
         <WatchPlayer media={media} />
       </section>
-
-      <WatchInfo media={media} />
 
       {similar.length > 0 ? (
         <div id="similar" className="container scroll-mt-20">
