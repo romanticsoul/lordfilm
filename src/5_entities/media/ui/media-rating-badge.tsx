@@ -1,7 +1,6 @@
 import { IconStarFilled } from "@tabler/icons-react"
 
 import { cn } from "@shared/lib/utils"
-import { Badge } from "@shared/ui/badge"
 
 type MediaRatingBadgeProps = {
   rating: number
@@ -10,14 +9,14 @@ type MediaRatingBadgeProps = {
 
 export function MediaRatingBadge({ rating, className }: MediaRatingBadgeProps) {
   return (
-    <Badge
+    <span
       className={cn(
-        "gap-1 bg-primary px-2 font-semibold text-primary-foreground shadow-sm",
+        "inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-sm",
         className,
       )}
     >
-      <IconStarFilled />
+      <IconStarFilled className="size-3 text-primary" />
       {rating.toFixed(1)}
-    </Badge>
+    </span>
   )
 }

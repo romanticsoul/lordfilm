@@ -67,7 +67,7 @@ export function MediaCarousel({
               className="basis-[68%] pl-4 sm:basis-1/3 md:basis-1/4 lg:basis-1/5"
             >
               <MediaCard
-                media={media}
+                item={media}
                 rank={ranked ? (media.top10 ?? index + 1) : undefined}
                 priority={index < priorityCount}
                 sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 68vw"

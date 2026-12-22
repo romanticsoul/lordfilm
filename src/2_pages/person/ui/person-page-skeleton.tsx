@@ -1,3 +1,4 @@
+import { MediaCardSkeleton } from "@entities/media"
 import { PAGE_TOP_OFFSET } from "@shared/config/layout"
 import { cn } from "@shared/lib/utils"
 import { Skeleton } from "@shared/ui/skeleton"
@@ -28,11 +29,7 @@ export function PersonPageSkeleton() {
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {Array.from({ length: 10 }, (_, index) => (
-            <div key={index} className="flex flex-col gap-3">
-              <Skeleton className="aspect-[2/3] w-full rounded-2xl" />
-              <Skeleton className="h-4 w-4/5 rounded-full" />
-              <Skeleton className="h-3 w-1/2 rounded-full" />
-            </div>
+            <MediaCardSkeleton key={index} />
           ))}
         </div>
       </section>

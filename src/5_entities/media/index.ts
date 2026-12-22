@@ -91,7 +91,12 @@ export { createGenreSlug, createMediaSlug, parseMediaId } from "./lib/slug"
  * UI
  */
 export { MediaAgeBadge } from "./ui/media-age-badge"
-export { MediaCard, type MediaCardProps } from "./ui/media-card"
+export {
+  MediaCard,
+  type MediaCardItem,
+  type MediaCardProps,
+  type MediaCardRole,
+} from "./ui/media-card"
 export { MediaCarousel } from "./ui/media-carousel"
 export { MediaGrid } from "./ui/media-grid"
 export { MediaPoster, MediaPosterSkeleton } from "./ui/media-poster"

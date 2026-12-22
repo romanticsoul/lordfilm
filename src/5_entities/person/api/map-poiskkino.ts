@@ -116,6 +116,9 @@ export function mapPersonMovie(doc: PoiskkinoPersonMovie): PersonFilmographyItem
   }
   if (originalTitle) item.originalTitle = originalTitle
   if (doc.endYear !== null) item.endYear = doc.endYear
+  if (typeof doc.ageRating === "number" && doc.ageRating > 0) {
+    item.ageRating = doc.ageRating
+  }
   return item
 }
 

@@ -4,16 +4,35 @@ import { Link } from "@tanstack/react-router"
 import { cn } from "@shared/lib/utils"
 import { AppImage } from "@shared/ui/image"
 
-import type { Media } from "../model/types"
+import type { MediaType } from "../model/types"
 
+import { TYPE_LABEL } from "../model/constants"
 import { MediaAgeBadge } from "./media-age-badge"
 import { MediaRatingBadge } from "./media-rating-badge"
 
 const DEFAULT_SIZES =
   "(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
 
+export type MediaCardRole = {
+  key: string
+  label: string
+}
+
+export type MediaCardItem = {
+  id: number
+  slug: string
+  title: string
+  year: number
+  type: MediaType
+  ratingKp: number
+  poster: string
+  genres: string[]
+  ageRating?: number | null
+  roles?: ReadonlyArray<MediaCardRole>
+}
+
 export type MediaCardProps = {
-  media: Media
+  item: MediaCardItem
   rank?: number
   sizes?: string
   priority?: boolean
@@ -21,28 +40,30 @@ export type MediaCardProps = {
 }
 
 export function MediaCard({
-  media,
+  item,
   rank,
   sizes = DEFAULT_SIZES,
   priority,
   className,
 }: MediaCardProps) {
-  const titleId = `media-title-${media.id}`
-  const genres = media.genres.slice(0, 2).join(", ")
-  const meta = [String(media.year), genres].filter(Boolean).join(" · ")
+  const titleId = `media-title-${item.id}`
+  const genres = item.genres.slice(0, 2).join(", ")
+  const meta = [String(item.year), genres || TYPE_LABEL[item.type]]
+    .filter(Boolean)
+    .join(" · ")
 
   return (
     <article className={cn("group relative", className)}>
       <Link
         to="/watch/$slug"
-        params={{ slug: media.slug }}
+        params={{ slug: item.slug }}
         aria-labelledby={titleId}
         className="flex flex-col outline-none"
       >
         <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-muted ring-1 ring-foreground/10 transition duration-300 group-hover:ring-primary/60 group-focus-visible:ring-2 group-focus-visible:ring-ring">
           <AppImage
-            src={media.poster}
-            alt={`Постер к «${media.title}»`}
+            src={item.poster}
+            alt={`Постер к «${item.title}»`}
             imageVariant="poster"
             width={600}
             height={900}
@@ -54,13 +75,13 @@ export function MediaCard({
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/0 to-black/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
           <MediaRatingBadge
-            rating={media.ratingKp}
+            rating={item.ratingKp}
             className="absolute top-2.5 left-2.5 z-10"
           />
 
-          {media.ageRating >= 18 ? (
+          {item.ageRating && item.ageRating >= 18 ? (
             <MediaAgeBadge
-              age={media.ageRating}
+              age={item.ageRating}
               className="absolute top-2.5 right-2.5 z-10"
             />
           ) : null}
@@ -81,14 +102,26 @@ export function MediaCard({
           </span>
         </div>
 
-        <div className="mt-3 flex flex-col gap-1">
+        <div className="mt-3 flex flex-col gap-1.5">
           <h3
             id={titleId}
             className="line-clamp-2 text-sm leading-snug font-semibold transition-colors group-hover:text-primary"
           >
-            {media.title}
+            {item.title}
           </h3>
           <p className="truncate text-xs font-medium text-muted-foreground">{meta}</p>
+          {item.roles?.length ? (
+            <div className="flex flex-wrap gap-1">
+              {item.roles.map((role) => (
+                <span
+                  key={role.key}
+                  className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground"
+                >
+                  {role.label}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
       </Link>
     </article>

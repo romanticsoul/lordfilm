@@ -43,6 +43,7 @@ export type PersonFilmographyItem = {
   type: PersonMediaType
   ratingKp: number
   votes: number
+  ageRating?: number
   poster: string
   genres: string[]
   roles: PersonFilmographyRole[]

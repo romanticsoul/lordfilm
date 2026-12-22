@@ -11,4 +11,3 @@ export type {
   PersonProfession,
 } from "./model/types"
 export { PersonAvatar } from "./ui/person-avatar"
-export { PersonFilmographyCard } from "./ui/person-filmography-card"

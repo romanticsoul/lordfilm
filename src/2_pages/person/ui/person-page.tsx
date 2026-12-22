@@ -1,12 +1,11 @@
 import { IconMovieOff } from "@tabler/icons-react"
 import { Link } from "@tanstack/react-router"
 
-import { TYPE_LABEL } from "@entities/media"
+import { MediaCard } from "@entities/media"
 import {
   buildPersonSummary,
   type Person,
   PersonAvatar,
-  PersonFilmographyCard,
   type PersonFilmographyResponse,
 } from "@entities/person"
 import { MediaPagination } from "@features/media-pagination"
@@ -198,11 +197,7 @@ export function PersonPage({ person, filmography }: PersonPageProps) {
             <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {filmography.items.map((item, index) => (
                 <li key={item.id}>
-                  <PersonFilmographyCard
-                    item={item}
-                    typeLabel={TYPE_LABEL[item.type]}
-                    priority={index < 5}
-                  />
+                  <MediaCard item={item} priority={index < 5} />
                 </li>
               ))}
             </ul>
