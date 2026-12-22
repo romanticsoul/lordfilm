@@ -7,13 +7,16 @@ type MediaRatingBadgeProps = {
   className?: string
 }
 
-function getStarColor(rating: number) {
-  if (rating >= 8) return "text-yellow-400"
-  if (rating <= 6) return "text-zinc-400"
+function getStarColor(displayRating: number) {
+  if (displayRating >= 8) return "text-yellow-400"
+  if (displayRating <= 6) return "text-zinc-400"
   return "text-primary"
 }
 
 export function MediaRatingBadge({ rating, className }: MediaRatingBadgeProps) {
+  const formattedRating = rating.toFixed(1)
+  const starColor = getStarColor(Number(formattedRating))
+
   return (
     <span
       className={cn(
@@ -21,8 +24,8 @@ export function MediaRatingBadge({ rating, className }: MediaRatingBadgeProps) {
         className,
       )}
     >
-      <IconStarFilled className={cn("size-3", getStarColor(rating))} />
-      {rating.toFixed(1)}
+      <IconStarFilled className={cn("size-3", starColor)} />
+      {formattedRating}
     </span>
   )
 }
