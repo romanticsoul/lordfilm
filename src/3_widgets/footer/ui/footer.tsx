@@ -77,7 +77,6 @@ export function Footer() {
 
       <div className="container flex flex-col gap-2 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
         <p>© 2026 LORDFILM. Каталог фильмов и сериалов.</p>
-        <p>Сделано с любовью к кино · TanStack Start + shadcn/ui</p>
       </div>
     </footer>
   )
