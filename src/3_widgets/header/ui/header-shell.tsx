@@ -7,7 +7,6 @@ import { Button } from "@shared/ui/button"
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -89,13 +88,10 @@ export function HeaderShell() {
               <IconMenu2 />
             </SheetTrigger>
             <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-sm">
-              <SheetHeader className="border-b">
+              <SheetHeader className="h-16 shrink-0 flex-row items-center gap-0 border-b px-4 py-0">
                 <SheetTitle className="font-display text-base font-bold">
                   Навигация
                 </SheetTitle>
-                <SheetDescription>
-                  Выберите раздел каталога или найдите нужный тайтл.
-                </SheetDescription>
               </SheetHeader>
 
               <div className="flex flex-col gap-4 overflow-y-auto p-4">
