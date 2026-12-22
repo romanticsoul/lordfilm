@@ -1,7 +1,7 @@
 import { IconSearch } from "@tabler/icons-react"
 import { useNavigate } from "@tanstack/react-router"
 import { useServerFn } from "@tanstack/react-start"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { type MediaSuggestion, searchMediaSuggestions, TYPE_LABEL } from "@entities/media"
 import { cn } from "@shared/lib/utils"
@@ -27,6 +27,7 @@ type SearchInputProps = {
 
 export function SearchInput({ className, onNavigate }: SearchInputProps) {
   const navigate = useNavigate()
+  const anchorRef = useRef<HTMLDivElement>(null)
   const searchMedia = useServerFn(searchMediaSuggestions)
   const [inputValue, setInputValue] = useState("")
   const [items, setItems] = useState<MediaSuggestion[]>([])
@@ -86,7 +87,7 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
   }
 
   return (
-    <div className={cn("relative w-full", className)}>
+    <div ref={anchorRef} className={cn("relative w-full", className)}>
       <Combobox
         items={items}
         open={open}
@@ -108,7 +109,7 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
           showClear={inputValue.length > 0}
           className="w-full rounded-full border-border/70 bg-card/80 shadow-sm"
         />
-        <ComboboxContent className="rounded-2xl">
+        <ComboboxContent anchor={anchorRef} className="rounded-2xl">
           <ComboboxEmpty>{isLoading ? "Ищем..." : "Ничего не нашлось"}</ComboboxEmpty>
           <ComboboxList>
             {(item: MediaSuggestion) => (

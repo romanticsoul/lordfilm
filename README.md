@@ -118,7 +118,7 @@ server functions) — браузер не обращается к API напря
 - `src/1_app/` — shell документа, провайдеры темы, глобальные стили
 - `src/2_pages/` — страницы: `home`, `collection`, `search`, `watch`, `person`, `not-found`, `error`
 - `src/3_widgets/` — `header`, `footer`
-- `src/4_features/` — фильтры, пагинация, форма поиска, переключатель темы
+- `src/4_features/` — фильтры, пагинация, форма поиска
 - `src/5_entities/` — доменные модели, API-адаптеры и UI: `media`, `person`
 - `src/6_shared/` — UI-кит shadcn, утилиты, конфиг сайта, транспортный клиент API
 

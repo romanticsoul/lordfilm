@@ -2,7 +2,6 @@ import { IconChevronRight, IconMenu2, IconPlayerPlayFilled } from "@tabler/icons
 import { Link, useRouterState } from "@tanstack/react-router"
 import { useState } from "react"
 
-import { ThemeSwitcher } from "@features/theme-switcher"
 import { cn } from "@shared/lib/utils"
 import { Button } from "@shared/ui/button"
 import {
@@ -34,10 +33,10 @@ export function HeaderShell() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
-      <div className="container flex h-16 items-center gap-3 sm:gap-4 xl:grid xl:grid-cols-[auto_auto_minmax(0,1fr)_auto] xl:gap-5">
+      <div className="container grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <Link
           to="/"
-          className="group flex shrink-0 items-center gap-2.5"
+          className="group flex shrink-0 items-center gap-2.5 justify-self-start"
           aria-label="LORDFILM — на главную"
         >
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform duration-300 group-hover:-rotate-6">
@@ -49,7 +48,7 @@ export function HeaderShell() {
         </Link>
 
         <nav
-          className="hidden items-center gap-1 xl:flex"
+          className="hidden items-center justify-center gap-1 xl:flex"
           aria-label="Основная навигация"
         >
           {NAV_ITEMS.map((item) => {
@@ -73,10 +72,8 @@ export function HeaderShell() {
           })}
         </nav>
 
-        <SearchInput className="hidden min-w-0 flex-1 lg:block" />
-
-        <div className="ml-auto flex items-center gap-1.5 xl:ml-0">
-          <ThemeSwitcher />
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <SearchInput className="hidden min-w-0 lg:block lg:w-64 xl:w-full" />
 
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger
