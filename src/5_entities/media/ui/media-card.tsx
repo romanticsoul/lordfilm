@@ -64,6 +64,15 @@ export function MediaCard({
             />
           ) : null}
 
+          {rank !== undefined ? (
+            <span
+              aria-hidden
+              className="absolute bottom-2 left-3 z-10 font-display text-6xl leading-none font-black text-transparent select-none [-webkit-text-stroke:2px_var(--primary)]"
+            >
+              {rank}
+            </span>
+          ) : null}
+
           <span className="absolute inset-x-0 bottom-0 z-10 flex translate-y-2 items-center justify-center pb-4 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
             <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
               <IconPlayerPlayFilled className="size-5" />
@@ -71,24 +80,14 @@ export function MediaCard({
           </span>
         </div>
 
-        <div className="mt-3 flex items-start gap-2.5">
-          {rank !== undefined ? (
-            <span
-              aria-label={`Место ${rank} в топе`}
-              className="font-display text-2xl leading-none font-black tracking-tighter text-primary tabular-nums"
-            >
-              {String(rank).padStart(2, "0")}
-            </span>
-          ) : null}
-          <div className="flex min-w-0 flex-col gap-1">
-            <h3
-              id={titleId}
-              className="line-clamp-2 text-sm leading-snug font-semibold transition-colors group-hover:text-primary"
-            >
-              {media.title}
-            </h3>
-            <p className="truncate text-xs font-medium text-muted-foreground">{meta}</p>
-          </div>
+        <div className="mt-3 flex flex-col gap-1">
+          <h3
+            id={titleId}
+            className="line-clamp-2 text-sm leading-snug font-semibold transition-colors group-hover:text-primary"
+          >
+            {media.title}
+          </h3>
+          <p className="truncate text-xs font-medium text-muted-foreground">{meta}</p>
         </div>
       </Link>
     </article>
