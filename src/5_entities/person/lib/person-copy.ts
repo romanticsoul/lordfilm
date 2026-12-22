@@ -17,7 +17,7 @@ export function buildPersonSummary(person: Person) {
   const works = getWorksLabel(person.moviesCount)
   const intro =
     roles.length > 0 ? `${person.name} — ${roles.join(", ")}.` : `${person.name}.`
-  return `${intro} В каталоге LORDFILM — ${works} с участием персоны.`
+  return `${intro} В нашем каталоге доступно ${works} с участием персоны.`
 }
 
 export function buildPersonMetaDescription(person: Person) {
