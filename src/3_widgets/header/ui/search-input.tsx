@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react"
 
 import { type MediaSuggestion, searchMediaSuggestions, TYPE_LABEL } from "@entities/media"
 import { cn } from "@shared/lib/utils"
-import { Button } from "@shared/ui/button"
 import {
   Combobox,
   ComboboxContent,
@@ -15,7 +14,6 @@ import {
   ComboboxList,
 } from "@shared/ui/combobox"
 import { AppImage } from "@shared/ui/image"
-import { Separator } from "@shared/ui/separator"
 
 const SUGGESTIONS_LIMIT = 8
 const DEBOUNCE_MS = 180
@@ -33,8 +31,6 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
   const [items, setItems] = useState<MediaSuggestion[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [open, setOpen] = useState(false)
-
-  const trimmedQuery = inputValue.trim()
 
   useEffect(() => {
     let cancelled = false
@@ -74,16 +70,6 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
     setInputValue("")
     onNavigate?.()
     void navigate({ to: "/watch/$slug", params: { slug } })
-  }
-
-  function navigateToSearch() {
-    setOpen(false)
-    setInputValue("")
-    onNavigate?.()
-    void navigate({
-      to: "/search",
-      search: trimmedQuery ? { q: trimmedQuery } : {},
-    })
   }
 
   return (
@@ -132,18 +118,6 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
               </ComboboxItem>
             )}
           </ComboboxList>
-          <Separator />
-          <div className="p-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full justify-start"
-              onClick={navigateToSearch}
-            >
-              <IconSearch data-icon="inline-start" />
-              {trimmedQuery ? `Искать «${trimmedQuery}» в каталоге` : "Перейти в поиск"}
-            </Button>
-          </div>
         </ComboboxContent>
       </Combobox>
     </div>
