@@ -17,7 +17,7 @@ export function SearchResults({ query, response }: SearchResultsProps) {
     (query.year !== null && query.year !== "all") ||
     query.sort !== "default"
 
-  const title = query.q ? `Результаты по запросу «${query.q}»` : "Вся коллекция"
+  const title = query.q ? `Результаты по запросу «${query.q}»` : "Наша коллекция"
 
   const countLabel = `${response.totalCount} ${pluralize(response.totalCount, ["тайтл", "тайтла", "тайтлов"])}`
 

@@ -76,7 +76,7 @@ export function validateFacetSearch(search: Record<string, unknown>): FacetSearc
 export function validateMediaSearch(search: Record<string, unknown>): MediaSearch {
   const result: MediaSearch = {}
 
-  const q = getString(search.q)?.trim()
+  const q = getString(search.q)?.trim().slice(0, 100)
   if (q) result.q = q
 
   const genre = getString(search.g)

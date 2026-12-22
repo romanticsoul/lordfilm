@@ -138,6 +138,62 @@ export function createCollectionJsonLd(options: {
   }
 }
 
+export function createSearchJsonLd(options: {
+  name: string
+  description: string
+  items: Media[]
+}) {
+  const url = `${SITE_URL}/search`
+  const listId = `${url}#items`
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumb(`${url}#breadcrumb`, [
+        { name: "Главная", url: `${SITE_URL}/` },
+        { name: "Поиск", url },
+      ]),
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: `${SITE_URL}/`,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${url}?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "SearchResultsPage",
+        "@id": `${url}#page`,
+        url,
+        name: options.name,
+        description: options.description,
+        inLanguage: "ru",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        mainEntity: { "@id": listId },
+      },
+      {
+        "@type": "ItemList",
+        "@id": listId,
+        name: options.name,
+        numberOfItems: options.items.length,
+        itemListElement: options.items.map((media, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          url: `${SITE_URL}/watch/${media.slug}`,
+          name: `${media.title} (${media.year})`,
+        })),
+      },
+    ],
+  }
+}
+
 export function createMediaPeopleJsonLd(
   media: Media,
   options: { title: string; description: string },

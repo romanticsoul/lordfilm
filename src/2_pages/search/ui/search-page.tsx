@@ -33,11 +33,11 @@ export function SearchPage({ search, query, response }: SearchPageProps) {
             Поиск по каталогу
           </Badge>
           <h1 className="max-w-3xl font-display text-3xl leading-[1.05] font-black tracking-tight text-balance sm:text-4xl lg:text-5xl">
-            Найдите, что посмотреть
+            Поиск по всей коллекции
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground">
-            Фильмы, сериалы, мультфильмы и аниме — всё в одном каталоге. Введите название
-            или отфильтруйте подборку по жанру и году.
+            Исследуйте тысячи фильмов, сериалов, мультфильмов и аниме: от культовых хитов
+            до свежих новинок. Находите уникальные истории для любого настроения.
           </p>
 
           <SearchForm defaultValue={search.q ?? ""} />

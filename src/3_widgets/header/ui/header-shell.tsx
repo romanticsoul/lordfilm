@@ -34,7 +34,7 @@ export function HeaderShell() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
-      <div className="container flex h-16 items-center gap-4 lg:grid lg:grid-cols-[auto_1fr_auto] lg:gap-6">
+      <div className="container flex h-16 items-center gap-3 sm:gap-4 xl:grid xl:grid-cols-[auto_auto_minmax(0,1fr)_auto] xl:gap-5">
         <Link
           to="/"
           className="group flex shrink-0 items-center gap-2.5"
@@ -49,7 +49,7 @@ export function HeaderShell() {
         </Link>
 
         <nav
-          className="hidden items-center justify-center gap-1 lg:flex"
+          className="hidden items-center gap-1 xl:flex"
           aria-label="Основная навигация"
         >
           {NAV_ITEMS.map((item) => {
@@ -73,8 +73,9 @@ export function HeaderShell() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
-          <SearchInput className="hidden w-56 xl:block xl:w-64" />
+        <SearchInput className="hidden min-w-0 flex-1 lg:block" />
+
+        <div className="ml-auto flex items-center gap-1.5 xl:ml-0">
           <ThemeSwitcher />
 
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -83,7 +84,7 @@ export function HeaderShell() {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="lg:hidden"
+                  className="xl:hidden"
                   aria-label="Открыть меню"
                 />
               }

@@ -112,9 +112,10 @@ async function loadMovieEntries(): Promise<SitemapEntry[]> {
 }
 
 async function generateSitemapXml(): Promise<string> {
-  const urls = new Set<string>(
-    COLLECTIONS.map((collection) => `${SITE_URL}/${collection.slug}`),
-  )
+  const urls = new Set<string>([
+    `${SITE_URL}/search`,
+    ...COLLECTIONS.map((collection) => `${SITE_URL}/${collection.slug}`),
+  ])
   await loadFacetEntries(urls)
 
   const movieEntries = await loadMovieEntries()

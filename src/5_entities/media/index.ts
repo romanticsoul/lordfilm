@@ -79,8 +79,12 @@ export {
   formatSeasons,
   formatVotes,
 } from "./lib/format-media"
-export { createMediaJsonLd, createMediaPeopleJsonLd } from "./lib/media-json-ld"
-export { createCollectionJsonLd } from "./lib/media-json-ld"
+export {
+  createCollectionJsonLd,
+  createMediaJsonLd,
+  createMediaPeopleJsonLd,
+  createSearchJsonLd,
+} from "./lib/media-json-ld"
 export { createGenreSlug, createMediaSlug, parseMediaId } from "./lib/slug"
 
 /**

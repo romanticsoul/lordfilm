@@ -86,7 +86,7 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
   }
 
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("relative w-full", className)}>
       <Combobox
         items={items}
         open={open}
