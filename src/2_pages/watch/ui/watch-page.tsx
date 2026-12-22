@@ -33,8 +33,16 @@ export function WatchPage({ media, similar, players }: WatchPageProps) {
             <span className="text-foreground/45">{playerHeading.meta}</span>
           </h2>
           <p className="max-w-3xl text-sm text-pretty text-muted-foreground">
-            Если возникли проблемы при просмотре — попробуйте другой плеер. Реклама в
-            плеерах не наша: она относится к источникам видео.
+            {players.length > 1
+              ? "Если возникли проблемы при просмотре — попробуйте другой плеер или "
+              : "Если возникли проблемы при воспроизведении — попробуйте "}
+            <span className="font-medium text-foreground/80">
+              включить или выключить VPN
+            </span>
+            .{" "}
+            {players.length > 1
+              ? "Реклама в плеерах не наша: она относится к источникам видео."
+              : "Реклама в плеере не наша: она относится к источнику видео."}
           </p>
         </div>
         <WatchPlayer media={media} players={players} />
