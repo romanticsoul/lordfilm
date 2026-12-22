@@ -6,7 +6,7 @@ import { AppImage } from "@shared/ui/image"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui/tabs"
 
 const PLAYERS = [
-  { value: "player-1", label: "Плеер 1", source: "Основной источник" },
+  { value: "player-1", label: "Смотреть онлайн", source: "Основной источник" },
   { value: "player-2", label: "Плеер 2", source: "Резервный источник" },
   { value: "player-3", label: "Плеер 3", source: "Альтернативный источник" },
 ] as const
@@ -18,7 +18,7 @@ type WatchPlayerProps = {
 export function WatchPlayer({ media }: WatchPlayerProps) {
   return (
     <Tabs defaultValue={PLAYERS[0].value} className="gap-4">
-      <TabsList>
+      <TabsList variant="line">
         {PLAYERS.map((player) => (
           <TabsTrigger key={player.value} value={player.value}>
             {player.label}
