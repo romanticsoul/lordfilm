@@ -3,7 +3,9 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import {
   buildFacetMediaParams,
   buildFacetSeo,
+  buildRelatedFacets,
   createCollectionJsonLd,
+  FACET_MIN_INDEX_TITLES,
   getCatalogFacetNames,
   getCollectionBySlug,
   getMedia,
@@ -45,13 +47,24 @@ export const Route = createFileRoute("/$collection/$facet")({
       })
     }
 
-    const seo = buildFacetSeo(collection, facet, response.totalCount, response.page)
-    return { collection, facet, response, seo }
+    const seo = buildFacetSeo(
+      collection,
+      facet,
+      response.totalCount,
+      response.page,
+      response.items[0]?.title,
+    )
+    const related = buildRelatedFacets(facet, names).map((item) => ({
+      label: item.label,
+      facet: item.facet.slug,
+    }))
+    const noindex = response.totalCount < FACET_MIN_INDEX_TITLES
+    return { collection, facet, response, seo, related, noindex }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
 
-    const { collection, facet, response, seo } = loaderData
+    const { collection, facet, response, seo, noindex } = loaderData
     const breadcrumbs = [
       { name: "Главная", url: `${SITE_URL}/` },
       { name: collection.chipTitle, url: `${SITE_URL}/${collection.slug}` },
@@ -73,6 +86,7 @@ export const Route = createFileRoute("/$collection/$facet")({
         title: seo.title,
         description: seo.description,
         path: seo.canonicalPath,
+        robots: noindex ? "noindex, follow" : undefined,
       }),
       scripts: [
         {
@@ -87,7 +101,7 @@ export const Route = createFileRoute("/$collection/$facet")({
 })
 
 function FacetRoute() {
-  const { collection, response, seo } = Route.useLoaderData()
+  const { collection, response, seo, related } = Route.useLoaderData()
   const query: MediaQueryParams = {
     q: "",
     genre: null,
@@ -105,6 +119,7 @@ function FacetRoute() {
         heading: seo.heading,
         description: seo.description,
         breadcrumbLabel: seo.breadcrumbLabel,
+        related,
       }}
     />
   )

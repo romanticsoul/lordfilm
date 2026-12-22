@@ -1,9 +1,11 @@
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 
 import {
   buildCollectionMediaParams,
   createCollectionJsonLd,
+  createGenreFacetSlug,
   getCollectionBySlug,
+  getGenreNameBySlug,
   getMedia,
   mediaSearchToQuery,
   validateMediaSearch,
@@ -19,14 +21,40 @@ export const Route = createFileRoute("/$collection/")({
     const collection = getCollectionBySlug(params.collection)
     if (!collection) throw notFound()
 
-    const response = await getMedia(buildCollectionMediaParams(collection, deps))
+    if (
+      collection.parentSlug === null &&
+      deps.genre !== null &&
+      deps.year === null &&
+      deps.sort === "default" &&
+      !deps.q
+    ) {
+      const genreName = getGenreNameBySlug(deps.genre)
+      if (genreName) {
+        throw redirect({
+          to: "/$collection/$facet",
+          params: {
+            collection: collection.slug,
+            facet: createGenreFacetSlug(genreName),
+          },
+          search: deps.page > 1 ? { p: deps.page } : {},
+          statusCode: 301,
+        })
+      }
+    }
 
-    return { collection, response }
+    const response = await getMedia(buildCollectionMediaParams(collection, deps))
+    const noindex =
+      deps.genre !== null ||
+      deps.year !== null ||
+      deps.sort !== "default" ||
+      deps.q !== ""
+
+    return { collection, response, noindex }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
 
-    const { collection, response } = loaderData
+    const { collection, response, noindex } = loaderData
     const page = response.page
     const canonicalPath = `/${collection.slug}${page > 1 ? `?p=${page}` : ""}`
     const title =
@@ -54,6 +82,7 @@ export const Route = createFileRoute("/$collection/")({
         title,
         description: collection.description,
         path: canonicalPath,
+        robots: noindex ? "noindex, follow" : undefined,
       }),
       scripts: [
         {

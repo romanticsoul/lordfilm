@@ -9,6 +9,15 @@ import { MEDIA_PAGE_SIZE, QUALITY_FILTERS, TYPE_LABEL_PLURAL } from "./constants
 export type CatalogFacetNames = {
   genres: string[]
   countries: string[]
+  yearMin: number
+  yearMax: number
+}
+
+export const FACET_MIN_INDEX_TITLES = 6
+
+export type RelatedFacetLink = {
+  label: string
+  facet: MediaFacet
 }
 
 export type MediaFacet =
@@ -158,7 +167,7 @@ export function resolveMediaFacet(
 
   if (YEAR_FACET_RE.test(slug)) {
     const year = Number(slug)
-    if (year < 1800 || year > 2200) return null
+    if (year < names.yearMin || year > names.yearMax) return null
     return { kind: "year", slug, value: year }
   }
 
@@ -195,11 +204,68 @@ export function buildFacetMediaParams(
   return { ...base, countries: [facet.value] }
 }
 
+const RELATED_GENRE_NAMES = [
+  "боевик",
+  "драма",
+  "комедия",
+  "триллер",
+  "фантастика",
+  "фэнтези",
+  "ужасы",
+  "мелодрама",
+  "приключения",
+  "детектив",
+]
+
+const RELATED_COUNTRY_NAMES = [
+  "США",
+  "Великобритания",
+  "Россия",
+  "Франция",
+  "Япония",
+  "Германия",
+  "Италия",
+  "Испания",
+  "Корея Южная",
+  "Турция",
+]
+
+export function buildRelatedFacets(
+  facet: MediaFacet,
+  names: CatalogFacetNames,
+): RelatedFacetLink[] {
+  if (facet.kind === "genre") {
+    return RELATED_GENRE_NAMES.filter(
+      (name) => name !== facet.value && names.genres.includes(name),
+    ).map((name) => ({
+      label: getGenreTitle(name),
+      facet: { kind: "genre", slug: createGenreFacetSlug(name), value: name },
+    }))
+  }
+
+  if (facet.kind === "country") {
+    return RELATED_COUNTRY_NAMES.filter(
+      (name) => name !== facet.value && names.countries.includes(name),
+    ).map((name) => ({
+      label: getCountryLabel(name),
+      facet: { kind: "country", slug: createCountryFacetSlug(name), value: name },
+    }))
+  }
+
+  return [facet.value - 2, facet.value - 1, facet.value + 1, facet.value + 2]
+    .filter((year) => year >= names.yearMin && year <= names.yearMax)
+    .map((year) => ({
+      label: `${year} год`,
+      facet: { kind: "year", slug: String(year), value: year },
+    }))
+}
+
 export function buildFacetSeo(
   collection: MediaCollection,
   facet: MediaFacet,
   totalCount: number,
   page = 1,
+  sampleTitle?: string,
 ): FacetSeo {
   const typeLabel = TYPE_LABEL_PLURAL[collection.type]
   const typeWord = typeLabel.toLocaleLowerCase("ru")
@@ -222,7 +288,8 @@ export function buildFacetSeo(
   }
 
   const countLabel = `${totalCount} ${pluralize(totalCount, ["тайтл", "тайтла", "тайтлов"])}`
-  const description = `${heading} — ${countLabel} с высоким рейтингом IMDb и Кинопоиска. Только качественные ${typeWord} в хорошем качестве на LORDFILM.`
+  const sample = sampleTitle ? ` В подборке — «${sampleTitle}» и другие тайтлы.` : ""
+  const description = `${heading} — ${countLabel} с высоким рейтингом IMDb и Кинопоиска.${sample} Только качественные ${typeWord} в хорошем качестве на LORDFILM.`
   const title =
     page > 1 ? `${heading} — страница ${page} — LORDFILM` : `${heading} — LORDFILM`
   const canonicalPath = `/${collection.slug}/${facet.slug}${page > 1 ? `?p=${page}` : ""}`

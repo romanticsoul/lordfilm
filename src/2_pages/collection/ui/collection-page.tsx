@@ -9,6 +9,7 @@ import {
 import { CollectionFilters } from "@features/collection-filters"
 import { PAGE_TOP_OFFSET } from "@shared/config/layout"
 import { cn } from "@shared/lib/utils"
+import { buttonLinkClass } from "@shared/ui/button-link"
 import { PageBreadcrumb, type PageBreadcrumbItem } from "@shared/ui/page-breadcrumb"
 
 import { CollectionChips } from "./collection-chips"
@@ -18,6 +19,7 @@ export type CollectionFacetView = {
   heading: string
   description: string
   breadcrumbLabel: string
+  related?: Array<{ label: string; facet: string }>
 }
 
 type CollectionPageProps = {
@@ -96,6 +98,29 @@ export function CollectionPage({
       </div>
 
       <CollectionResults collection={collection} query={query} response={response} />
+
+      {facet?.related?.length ? (
+        <nav className="container pt-6" aria-labelledby="related-facets-heading">
+          <h2
+            id="related-facets-heading"
+            className="font-display text-lg font-bold tracking-tight sm:text-xl"
+          >
+            Другие подборки
+          </h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {facet.related.map((item) => (
+              <Link
+                key={item.facet}
+                to="/$collection/$facet"
+                params={{ collection: collection.slug, facet: item.facet }}
+                className={buttonLinkClass({ variant: "outline", size: "sm" })}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      ) : null}
     </div>
   )
 }

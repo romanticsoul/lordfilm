@@ -19,6 +19,7 @@ import type {
 } from "../model/types"
 
 import { NON_FICTION_EXCLUDED_GENRES } from "../model/constants"
+import { loadCatalogFacetNames } from "./facet-lookup.server"
 import {
   buildMovieListQuery,
   mapMediaDetail,
@@ -28,28 +29,10 @@ import {
   normalizeGetMediaParams,
 } from "./map-poiskkino"
 
-let facetNamesPromise: Promise<CatalogFacetNames> | null = null
-
-async function loadCatalogFacetNames(): Promise<CatalogFacetNames> {
-  const [genres, countries] = await Promise.all([
-    requestPoiskkino<{ docs: Array<{ name: string }> }>("/v1/genres"),
-    requestPoiskkino<{ docs: Array<{ name: string }> }>("/v1/countries"),
-  ])
-
-  return {
-    genres: genres.docs.map((genre) => genre.name),
-    countries: countries.docs.map((country) => country.name),
-  }
-}
-
 export const catalogFacetNamesServerFn = createServerFn({ method: "GET" })
   .validator((data: Record<string, unknown> | undefined) => data ?? {})
   .handler(async (): Promise<CatalogFacetNames> => {
-    facetNamesPromise ??= loadCatalogFacetNames().catch((error: unknown) => {
-      facetNamesPromise = null
-      throw error
-    })
-    return facetNamesPromise
+    return loadCatalogFacetNames()
   })
 
 function clampInteger(value: number, min: number, max: number): number {

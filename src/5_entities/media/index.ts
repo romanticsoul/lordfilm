@@ -45,12 +45,15 @@ export {
 export {
   buildFacetMediaParams,
   buildFacetSeo,
+  buildRelatedFacets,
   createCountryFacetSlug,
   createGenreFacetSlug,
+  FACET_MIN_INDEX_TITLES,
   resolveMediaFacet,
   type CatalogFacetNames,
   type FacetSeo,
   type MediaFacet,
+  type RelatedFacetLink,
 } from "./model/facets"
 export type {
   GetMediaParams,

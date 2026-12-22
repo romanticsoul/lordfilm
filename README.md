@@ -70,9 +70,14 @@ server functions) — браузер не обращается к API напря
   через поиск;
 - SEO-подборки по жанру, году и стране: `/movies/boevik`, `/movies/2021`,
   `/movies/velikobritaniya` (и аналогичные для других типов) с уникальными H1,
-  title/description, self-canonical, хлебными крошками и JSON-LD
-  `CollectionPage` + `ItemList` + `BreadcrumbList`; год, страны и жанры на
-  странице тайтла — ссылки на эти подборки;
+  title/description, self-canonical, хлебными крошками, связанными подборками и
+  JSON-LD `CollectionPage` + `ItemList` + `BreadcrumbList`; год, страны и жанры
+  на странице тайтла — ссылки на эти подборки; тонкие/пустые подборки получают
+  `noindex, follow`, год ограничен диапазоном каталога, а query-фильтр по жанру
+  на базовой коллекции 301-редиректит на ЧПУ-подборку;
+- индексация: `/sitemap.xml` (базовые коллекции, facet-подборки с контентом и
+  качественные страницы тайтлов, кэш на час) и `/robots.txt` с указанием
+  sitemap;
 - полнотекстовый поиск `/search?q=...` через FTS5 API + фильтры;
 - подсказки в шапке с debounce и запросом к API по мере ввода;
 - карточка `/watch/$slug`: описание, рейтинги КП/IMDb, голоса, режиссёр, актёры
@@ -113,8 +118,9 @@ server functions) — браузер не обращается к API напря
 
 - `POISKKINO_API_URL` — адрес API каталога на сервере (по умолчанию
   `http://127.0.0.1:3001`);
-- `VITE_SITE_URL` — публичный адрес сайта для canonical/Open Graph (по умолчанию
-  `http://localhost:3000`).
+- `VITE_SITE_URL` — публичный адрес сайта для canonical, Open Graph, sitemap и
+  JSON-LD (по умолчанию `http://localhost:3000`; на проде обязательно укажите
+  реальный домен).
 
 ## Дальше
 

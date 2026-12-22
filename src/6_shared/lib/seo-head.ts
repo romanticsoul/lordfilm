@@ -6,6 +6,7 @@ type SeoHeadOptions = {
   path: string
   image?: string
   type?: "website" | "video.other" | "profile"
+  robots?: string
 }
 
 export function buildSeoHead({
@@ -14,6 +15,7 @@ export function buildSeoHead({
   path,
   image,
   type = "website",
+  robots,
 }: SeoHeadOptions) {
   const url = buildCanonicalUrl(path)
   const imageUrl = image
@@ -34,6 +36,10 @@ export function buildSeoHead({
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
   ]
+
+  if (robots) {
+    meta.push({ name: "robots", content: robots })
+  }
 
   if (imageUrl) {
     meta.push(
