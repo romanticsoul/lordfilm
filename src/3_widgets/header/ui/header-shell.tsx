@@ -72,8 +72,8 @@ export function HeaderShell() {
           })}
         </nav>
 
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-          <SearchInput className="hidden min-w-0 lg:block lg:w-64 xl:w-full" />
+        <div className="flex items-center justify-end gap-2 justify-self-end">
+          <SearchInput className="hidden min-w-0 lg:block lg:w-64" />
 
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger
