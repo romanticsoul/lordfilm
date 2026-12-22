@@ -94,6 +94,7 @@ export function WatchInfo({ media }: WatchInfoProps) {
                       name={person.name}
                       photo={person.photo}
                       className="size-10 rounded-md"
+                      sizes="40px"
                     />
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm font-medium transition-colors group-hover:text-primary">

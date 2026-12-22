@@ -123,6 +123,7 @@ function HeroSlide({ media, priority }: { media: Media; priority: boolean }) {
       <AppImage
         src={media.backdrop}
         alt=""
+        imageVariant="backdrop"
         width={1600}
         height={900}
         priority={priority}

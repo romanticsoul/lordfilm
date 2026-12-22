@@ -29,6 +29,7 @@ export function MediaPoster({
       <AppImage
         src={src}
         alt={alt}
+        imageVariant="poster"
         width={600}
         height={900}
         priority={priority}

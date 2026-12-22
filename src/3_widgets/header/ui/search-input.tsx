@@ -116,8 +116,10 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
                 <AppImage
                   src={item.poster}
                   alt=""
+                  imageVariant="poster"
                   width={28}
                   height={42}
+                  sizes="28px"
                   className="h-10 w-7 shrink-0 rounded-sm object-cover"
                 />
                 <span className="flex min-w-0 flex-col">

@@ -31,6 +31,7 @@ export function PersonFilmographyCard({
           <AppImage
             src={item.poster}
             alt={`Постер к «${item.title}»`}
+            imageVariant="poster"
             width={600}
             height={900}
             priority={priority}

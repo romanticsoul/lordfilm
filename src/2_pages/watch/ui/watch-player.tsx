@@ -32,6 +32,7 @@ export function WatchPlayer({ media }: WatchPlayerProps) {
             <AppImage
               src={media.backdrop}
               alt=""
+              imageVariant="backdrop"
               width={1600}
               height={900}
               sizes="(min-width: 1280px) 1216px, 100vw"

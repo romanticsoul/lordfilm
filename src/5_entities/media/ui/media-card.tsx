@@ -43,6 +43,7 @@ export function MediaCard({
           <AppImage
             src={media.poster}
             alt={`Постер к «${media.title}»`}
+            imageVariant="poster"
             width={600}
             height={900}
             priority={priority}

@@ -17,6 +17,7 @@ type MediaCarouselProps = {
   items: Media[]
   moreCollection?: string
   ranked?: boolean
+  priorityCount?: number
   className?: string
 }
 
@@ -26,6 +27,7 @@ export function MediaCarousel({
   items,
   moreCollection,
   ranked = false,
+  priorityCount = 0,
   className,
 }: MediaCarouselProps) {
   if (items.length === 0) return null
@@ -67,7 +69,7 @@ export function MediaCarousel({
               <MediaCard
                 media={media}
                 rank={ranked ? (media.top10 ?? index + 1) : undefined}
-                priority={index < 5}
+                priority={index < priorityCount}
                 sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 68vw"
               />
             </CarouselItem>

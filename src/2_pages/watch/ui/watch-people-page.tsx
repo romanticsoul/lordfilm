@@ -71,6 +71,7 @@ export function WatchPeoplePage({ media }: WatchPeoplePageProps) {
           <AppImage
             src={media.backdrop}
             alt=""
+            imageVariant="backdrop"
             width={1600}
             height={900}
             priority
@@ -174,6 +175,7 @@ export function WatchPeoplePage({ media }: WatchPeoplePageProps) {
                         photo={person.photo}
                         className="size-14 rounded-lg"
                         fallbackClassName="text-base"
+                        sizes="56px"
                       />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate text-sm font-semibold transition-colors group-hover:text-primary">

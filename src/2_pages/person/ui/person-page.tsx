@@ -114,6 +114,7 @@ export function PersonPage({ person, filmography }: PersonPageProps) {
                 photo={person.photo}
                 className="relative size-44 rounded-3xl shadow-2xl ring-4 ring-primary/25 md:size-56"
                 fallbackClassName="text-4xl md:text-5xl"
+                sizes="(min-width: 768px) 224px, 176px"
               />
             </div>
 

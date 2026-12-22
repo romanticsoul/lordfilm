@@ -50,6 +50,7 @@ export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
         <AppImage
           src={media.backdrop}
           alt=""
+          imageVariant="backdrop"
           width={1600}
           height={900}
           priority

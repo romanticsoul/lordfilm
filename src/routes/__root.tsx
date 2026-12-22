@@ -18,6 +18,9 @@ export const Route = createRootRoute({
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico" },
+      { rel: "preconnect", href: "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net" },
+      { rel: "dns-prefetch", href: "https://avatars.mds.yandex.net" },
+      { rel: "dns-prefetch", href: "https://image.tmdb.org" },
     ],
   }),
   shellComponent: RootDocument,

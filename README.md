@@ -86,6 +86,9 @@ server functions) — браузер не обращается к API напря
   пагинации), Open Graph/Twitter, JSON-LD `Movie`/`TVSeries` с `actor` и
   `director`, `BreadcrumbList`, `CollectionPage` + `ItemList` для списка
   участников и `ProfilePage` + `Person` для страниц персон;
+- изображения: адаптивные `srcset` под размеры постеров, фонов и фото, `loading="lazy"`
+  по умолчанию, `eager` + `fetchPriority="high"` только для LCP-изображений,
+  `decoding="async"`, `width`/`height` и preconnect к CDN;
 - ПоискКино отдаёт фото персон и профессию (`actor`, `director`, ...), но не
   имена персонажей; поэтому в карточках показываются фото и роли-профессии,
   без выдуманных имён героев;
