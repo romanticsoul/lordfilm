@@ -1,6 +1,6 @@
 import { IconCards, IconPlayerPlayFilled, IconTrendingUp } from "@tabler/icons-react"
 import { Link } from "@tanstack/react-router"
-import { Fragment } from "react"
+import { Fragment, type ReactNode } from "react"
 
 import {
   createCountryFacetSlug,
@@ -36,6 +36,45 @@ export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
   const collectionSlug = TYPE_COLLECTION[media.type]
   const metaLinkClass =
     "underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:text-white focus-visible:underline focus-visible:outline-none"
+  const metaItems: Array<{ key: string; node: ReactNode }> = [
+    {
+      key: "year",
+      node: (
+        <Link
+          to="/$collection/$facet"
+          params={{ collection: collectionSlug, facet: String(media.year) }}
+          className={metaLinkClass}
+        >
+          {media.year}
+        </Link>
+      ),
+    },
+    ...media.countries.map((country) => ({
+      key: `country-${country}`,
+      node: (
+        <Link
+          to="/$collection/$facet"
+          params={{ collection: collectionSlug, facet: createCountryFacetSlug(country) }}
+          className={metaLinkClass}
+        >
+          {country}
+        </Link>
+      ),
+    })),
+    ...(meta ? [{ key: "meta", node: <span>{meta}</span> }] : []),
+    ...media.genres.map((genre) => ({
+      key: `genre-${genre}`,
+      node: (
+        <Link
+          to="/$collection/$facet"
+          params={{ collection: collectionSlug, facet: createGenreSlug(genre) }}
+          className={metaLinkClass}
+        >
+          {genre}
+        </Link>
+      ),
+    })),
+  ]
   const breadcrumbs: PageBreadcrumbItem[] = [
     { label: "Главная", link: <Link to="/" /> },
     {
@@ -108,53 +147,13 @@ export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
               <span className="font-bold text-white/45">({media.year})</span>
             </h1>
 
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-white/70">
-              <Link
-                to="/$collection/$facet"
-                params={{ collection: collectionSlug, facet: String(media.year) }}
-                className={metaLinkClass}
-              >
-                {media.year}
-              </Link>
-              {media.countries.length > 0 ? (
-                <span>
-                  {media.countries.map((country, index) => (
-                    <Fragment key={country}>
-                      {index > 0 ? ", " : null}
-                      <Link
-                        to="/$collection/$facet"
-                        params={{
-                          collection: collectionSlug,
-                          facet: createCountryFacetSlug(country),
-                        }}
-                        className={metaLinkClass}
-                      >
-                        {country}
-                      </Link>
-                    </Fragment>
-                  ))}
-                </span>
-              ) : null}
-              {meta ? <span>{meta}</span> : null}
-              {media.genres.length > 0 ? (
-                <span>
-                  {media.genres.map((genre, index) => (
-                    <Fragment key={genre}>
-                      {index > 0 ? ", " : null}
-                      <Link
-                        to="/$collection/$facet"
-                        params={{
-                          collection: collectionSlug,
-                          facet: createGenreSlug(genre),
-                        }}
-                        className={metaLinkClass}
-                      >
-                        {genre}
-                      </Link>
-                    </Fragment>
-                  ))}
-                </span>
-              ) : null}
+            <p className="text-sm font-medium text-white/70">
+              {metaItems.map((item, index) => (
+                <Fragment key={item.key}>
+                  {index > 0 ? ", " : null}
+                  {item.node}
+                </Fragment>
+              ))}
             </p>
 
             <p className="max-w-3xl text-sm leading-relaxed text-pretty text-white/80 sm:text-base">
