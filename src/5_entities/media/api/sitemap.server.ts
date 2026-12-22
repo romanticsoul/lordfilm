@@ -1,5 +1,6 @@
 import { requestPoiskkino } from "@shared/api/poiskkino/client.server"
 import { SITE_URL } from "@shared/config/site"
+import { createPersonSlug } from "@shared/lib/slug"
 
 import { COLLECTIONS, type MediaCollection } from "../model/collections"
 import {
@@ -25,8 +26,13 @@ type SitemapMovieDoc = {
   updatedAt?: string
 }
 
-type SitemapEntriesResponse = {
-  docs: SitemapMovieDoc[]
+type SitemapPersonDoc = {
+  id?: number
+  name?: string
+}
+
+type SitemapEntriesResponse<T = SitemapMovieDoc> = {
+  docs: T[]
 }
 
 type SitemapEntry = {
@@ -35,13 +41,17 @@ type SitemapEntry = {
 }
 
 const SITEMAP_CACHE_TTL_MS = 60 * 60 * 1000
+const PERSON_SITEMAP_CHUNK_SIZE = 45_000
 
 const ROOT_COLLECTIONS = COLLECTIONS.filter(
   (collection) => collection.parentSlug === null,
 )
 
-let sitemapCache: { xml: string; expiresAt: number } | null = null
-let sitemapPromise: Promise<string> | null = null
+const xmlCache = new Map<string, { xml: string; expiresAt: number }>()
+const xmlPending = new Map<string, Promise<string>>()
+
+let personEntriesCache: { entries: SitemapEntry[]; expiresAt: number } | null = null
+let personEntriesPromise: Promise<SitemapEntry[]> | null = null
 
 function escapeXml(value: string) {
   return value.replace(/[<>&'"]/g, (char) => {
@@ -73,6 +83,38 @@ function renderEntry({ loc, lastmod }: SitemapEntry) {
   return `<url><loc>${escapeXml(loc)}</loc>${lastmodXml}</url>`
 }
 
+function renderUrlset(entries: SitemapEntry[]) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(renderEntry).join("\n")}\n</urlset>\n`
+}
+
+function renderSitemapIndex(locs: string[]) {
+  const entries = locs
+    .map((loc) => `<sitemap><loc>${escapeXml(loc)}</loc></sitemap>`)
+    .join("\n")
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</sitemapindex>\n`
+}
+
+function getCachedXml(key: string, loader: () => Promise<string>): Promise<string> {
+  const now = Date.now()
+  const cached = xmlCache.get(key)
+  if (cached && cached.expiresAt > now) return Promise.resolve(cached.xml)
+
+  const pending = xmlPending.get(key)
+  if (pending) return pending
+
+  const promise = loader()
+    .then((xml) => {
+      xmlCache.set(key, { xml, expiresAt: Date.now() + SITEMAP_CACHE_TTL_MS })
+      return xml
+    })
+    .finally(() => {
+      xmlPending.delete(key)
+    })
+
+  xmlPending.set(key, promise)
+  return promise
+}
+
 function addFacetEntries(
   entries: Set<string>,
   rows: FacetCountRow[],
@@ -98,52 +140,114 @@ async function loadFacetEntries(entries: Set<string>) {
   addFacetEntries(entries, counts.years, rootByType, (value) => value)
 }
 
-async function loadMovieEntries(): Promise<SitemapEntry[]> {
+async function loadTitleEntries(): Promise<SitemapEntry[]> {
   const response = await requestPoiskkino<SitemapEntriesResponse>("/v1/sitemap/titles")
   const entries = new Map<string, SitemapEntry>()
 
   for (const doc of response.docs) {
     if (!doc.slug) continue
-    const loc = `${SITE_URL}/watch/${doc.slug}`
-    entries.set(loc, { loc, lastmod: toLastmod(doc.updatedAt) })
+    const lastmod = toLastmod(doc.updatedAt)
+    const watchLoc = `${SITE_URL}/watch/${doc.slug}`
+    entries.set(watchLoc, { loc: watchLoc, lastmod })
+
+    const peopleLoc = `${watchLoc}/people`
+    entries.set(peopleLoc, { loc: peopleLoc, lastmod })
   }
 
   return [...entries.values()]
 }
 
-async function generateSitemapXml(): Promise<string> {
+async function loadPersonEntries(): Promise<SitemapEntry[]> {
+  const now = Date.now()
+  if (personEntriesCache && personEntriesCache.expiresAt > now) {
+    return personEntriesCache.entries
+  }
+  if (personEntriesPromise) return personEntriesPromise
+
+  personEntriesPromise = (async () => {
+    const response =
+      await requestPoiskkino<SitemapEntriesResponse<SitemapPersonDoc>>(
+        "/v1/sitemap/persons",
+      )
+    const entries = response.docs.flatMap((doc) => {
+      if (!doc.id || !doc.name) return []
+      return [{ loc: `${SITE_URL}/person/${createPersonSlug(doc.id, doc.name)}` }]
+    })
+    personEntriesCache = {
+      entries,
+      expiresAt: Date.now() + SITEMAP_CACHE_TTL_MS,
+    }
+    return entries
+  })().finally(() => {
+    personEntriesPromise = null
+  })
+
+  return personEntriesPromise
+}
+
+async function generateMainXml(): Promise<string> {
   const urls = new Set<string>([
     `${SITE_URL}/search`,
     ...COLLECTIONS.map((collection) => `${SITE_URL}/${collection.slug}`),
   ])
   await loadFacetEntries(urls)
 
-  const movieEntries = await loadMovieEntries()
-  const facetUrls = [...urls].toSorted()
-  const xmlEntries = [
-    ...facetUrls.map((loc) => renderEntry({ loc })),
-    ...movieEntries.map((entry) => renderEntry(entry)),
-  ]
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xmlEntries.join("\n")}\n</urlset>\n`
+  return renderUrlset([...urls].toSorted().map((loc) => ({ loc })))
 }
 
-export function getSitemapXml(): Promise<string> {
-  const now = Date.now()
-  if (sitemapCache && sitemapCache.expiresAt > now) {
-    return Promise.resolve(sitemapCache.xml)
+async function generateTitlesXml(): Promise<string> {
+  return renderUrlset(await loadTitleEntries())
+}
+
+async function generatePersonsXml(page: number): Promise<string> {
+  const persons = await loadPersonEntries()
+  const start = (page - 1) * PERSON_SITEMAP_CHUNK_SIZE
+  return renderUrlset(persons.slice(start, start + PERSON_SITEMAP_CHUNK_SIZE))
+}
+
+async function generateIndexXml(): Promise<string> {
+  const persons = await loadPersonEntries()
+  const personPages = Math.ceil(persons.length / PERSON_SITEMAP_CHUNK_SIZE)
+
+  const locs = [
+    `${SITE_URL}/sitemap.xml?section=main`,
+    `${SITE_URL}/sitemap.xml?section=titles`,
+    ...Array.from(
+      { length: personPages },
+      (_, index) => `${SITE_URL}/sitemap.xml?section=persons&page=${index + 1}`,
+    ),
+  ]
+
+  return renderSitemapIndex(locs)
+}
+
+export async function getSitemapXml(
+  options: { section?: string | null; page?: number } = {},
+): Promise<string | null> {
+  const section = options.section?.trim()
+
+  if (!section) {
+    return getCachedXml("index", generateIndexXml)
   }
 
-  if (!sitemapPromise) {
-    sitemapPromise = generateSitemapXml()
-      .then((xml) => {
-        sitemapCache = { xml, expiresAt: Date.now() + SITEMAP_CACHE_TTL_MS }
-        return xml
-      })
-      .finally(() => {
-        sitemapPromise = null
-      })
+  if (section === "main") {
+    return getCachedXml("main", generateMainXml)
   }
 
-  return sitemapPromise
+  if (section === "titles") {
+    return getCachedXml("titles", generateTitlesXml)
+  }
+
+  if (section === "persons") {
+    const page = options.page ?? 1
+    if (!Number.isInteger(page) || page < 1) return null
+
+    const persons = await loadPersonEntries()
+    const totalPages = Math.ceil(persons.length / PERSON_SITEMAP_CHUNK_SIZE)
+    if (page > totalPages) return null
+
+    return getCachedXml(`persons-${page}`, () => generatePersonsXml(page))
+  }
+
+  return null
 }

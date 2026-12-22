@@ -153,9 +153,9 @@ function HeroSlide({ media, priority }: { media: Media; priority: boolean }) {
           </span>
         </div>
 
-        <h1 className="max-w-3xl font-display text-4xl leading-[0.95] font-black tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
+        <h2 className="max-w-3xl font-display text-4xl leading-[0.95] font-black tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
           {media.title}
-        </h1>
+        </h2>
 
         {media.shortDescription ? (
           <p className="line-clamp-3 max-w-xl text-sm leading-relaxed text-pretty text-white/75 sm:text-base">

@@ -9,6 +9,13 @@ function absoluteUrl(url: string) {
   return url.startsWith("http") ? url : `${SITE_URL}${url}`
 }
 
+function toIsoDuration(minutes: number | undefined) {
+  if (!minutes || minutes <= 0) return undefined
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  return `PT${hours > 0 ? `${hours}H` : ""}${mins > 0 ? `${mins}M` : ""}`
+}
+
 function personUrl(person: Pick<MediaCreditPerson, "id" | "name">) {
   return `${SITE_URL}/person/${createPersonSlug(person.id, person.name)}`
 }
@@ -42,10 +49,15 @@ function buildBreadcrumb(
 }
 
 export function createMediaJsonLd(media: Media) {
-  const isSeries = media.type === "tv-series" || media.type === "animated-series"
+  const isSeries =
+    media.isSeries || media.type === "tv-series" || media.type === "animated-series"
   const url = `${SITE_URL}/watch/${media.slug}`
   const collectionUrl = `${SITE_URL}/${TYPE_COLLECTION[media.type]}`
   const posterUrl = absoluteUrl(media.poster)
+  const duration = toIsoDuration(media.durationMinutes)
+  const countries = media.countries
+    .filter(Boolean)
+    .map((name) => ({ "@type": "Country", name }))
   const credits = media.credits ?? []
   const actors = credits
     .filter((person) => person.roles.some((role) => role.key === "actor"))
@@ -65,6 +77,14 @@ export function createMediaJsonLd(media: Media) {
     genre: media.genres,
     inLanguage: "ru",
     url,
+    ...(duration ? { duration } : {}),
+    ...(media.ageRating > 0 ? { contentRating: `${media.ageRating}+` } : {}),
+    ...(isSeries && media.seasons ? { numberOfSeasons: media.seasons } : {}),
+    ...(isSeries && media.episodes ? { numberOfEpisodes: media.episodes } : {}),
+    ...(countries.length > 0 ? { countryOfOrigin: countries } : {}),
+    ...(media.studio
+      ? { productionCompany: { "@type": "Organization", name: media.studio } }
+      : {}),
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: media.ratingKp,

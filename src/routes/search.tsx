@@ -45,11 +45,17 @@ export const Route = createFileRoute("/search")({
       items: response.items,
     })
 
+    const image = response.items[0]?.poster
+
     return {
       ...buildSeoHead({
         title,
         description,
         path: "/search",
+        image,
+        imageAlt: "Поиск по каталогу LORDFILM",
+        imageWidth: image ? 600 : undefined,
+        imageHeight: image ? 900 : undefined,
         robots: noindex ? "noindex, follow" : undefined,
       }),
       scripts: [

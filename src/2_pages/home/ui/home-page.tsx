@@ -14,6 +14,9 @@ type HomePageProps = {
 export function HomePage({ data }: HomePageProps) {
   return (
     <>
+      <h1 className="sr-only">
+        LORDFILM — фильмы и сериалы смотреть онлайн в хорошем качестве
+      </h1>
       <HeroCarousel items={data.featured} />
       <MediaCarousel
         title="Топ-10 по рейтингу"

@@ -75,9 +75,11 @@ server functions) — браузер не обращается к API напря
   на странице тайтла — ссылки на эти подборки; тонкие/пустые подборки получают
   `noindex, follow`, год ограничен диапазоном каталога, а query-фильтр по жанру
   на базовой коллекции 301-редиректит на ЧПУ-подборку;
-- индексация: `/sitemap.xml` (`/search`, базовые коллекции, facet-подборки с
-  контентом и качественные страницы тайтлов, кэш на час) и `/robots.txt` с
-  указанием sitemap;
+- индексация: `/sitemap.xml` — индекс sitemap-файлов (кэш на час):
+  `section=main` — `/search`, базовые коллекции и facet-подборки с контентом;
+  `section=titles` — качественные тайтлы и их страницы `/people`;
+  `section=persons&page=N` — страницы персон с фото и фильмографией (чанки по
+  45 000 URL); `/robots.txt` указывает на sitemap;
 - полнотекстовый поиск `/search`: H1 и интро, FTS5-поиск по `q`, фильтры по
   жанру/году/сортировке и пагинация; базовый `/search` индексируется и входит в
   sitemap, query-состояния и фильтры получают `noindex, follow` и canonical на
@@ -97,9 +99,13 @@ server functions) — браузер не обращается к API напря
 - страница персоны `/person/$slug`: фото, профессии, доступные биографические
   данные, факты и пагинированная фильмография с ролями и ссылками на тайтлы;
 - SEO: self-referencing canonical для каждой страницы (включая `?p=` у
-  пагинации), Open Graph/Twitter, JSON-LD `Movie`/`TVSeries` с `actor` и
-  `director`, `BreadcrumbList`, `CollectionPage` + `ItemList` для списка
-  участников и `ProfilePage` + `Person` для страниц персон;
+  пагинации), Open Graph/Twitter с `og:locale`, `og:image` (фон/постер/фото,
+  alt и размеры), JSON-LD `Movie`/`TVSeries` с `actor`, `director`, рейтингом,
+  длительностью, возрастным рейтингом, странами и студией; на главной —
+  `WebSite` + `SearchAction` + `Organization`; на поиске — `SearchResultsPage`
+  - `ItemList`; `BreadcrumbList`, `CollectionPage` + `ItemList` для списка
+    участников и `ProfilePage` + `Person` для страниц персон; 301 для
+    неканонических slug'ов тайтлов и персон, `noindex` у 404;
 - изображения: адаптивные `srcset` под размеры постеров, фонов и фото, `loading="lazy"`
   по умолчанию, `eager` + `fetchPriority="high"` только для LCP-изображений,
   `decoding="async"`, `width`/`height` и preconnect к CDN;

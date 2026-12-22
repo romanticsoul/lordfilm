@@ -5,7 +5,10 @@ type SeoHeadOptions = {
   description: string
   path: string
   image?: string
-  type?: "website" | "video.other" | "profile"
+  imageAlt?: string
+  imageWidth?: number
+  imageHeight?: number
+  type?: "website" | "video.movie" | "video.tv_show" | "video.other" | "profile"
   robots?: string
 }
 
@@ -14,6 +17,9 @@ export function buildSeoHead({
   description,
   path,
   image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
   type = "website",
   robots,
 }: SeoHeadOptions) {
@@ -28,6 +34,7 @@ export function buildSeoHead({
     { title },
     { name: "description", content: description },
     { property: "og:type", content: type },
+    { property: "og:locale", content: "ru_RU" },
     { property: "og:site_name", content: SITE_NAME },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
@@ -35,6 +42,7 @@ export function buildSeoHead({
     { name: "twitter:card", content: imageUrl ? "summary_large_image" : "summary" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
+    { name: "twitter:url", content: url },
   ]
 
   if (robots) {
@@ -46,6 +54,18 @@ export function buildSeoHead({
       { property: "og:image", content: imageUrl },
       { name: "twitter:image", content: imageUrl },
     )
+    if (imageAlt) {
+      meta.push(
+        { property: "og:image:alt", content: imageAlt },
+        { name: "twitter:image:alt", content: imageAlt },
+      )
+    }
+    if (imageWidth) {
+      meta.push({ property: "og:image:width", content: String(imageWidth) })
+    }
+    if (imageHeight) {
+      meta.push({ property: "og:image:height", content: String(imageHeight) })
+    }
   }
 
   return {

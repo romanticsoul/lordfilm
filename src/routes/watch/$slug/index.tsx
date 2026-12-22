@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 
 import {
   createMediaJsonLd,
@@ -14,6 +14,14 @@ export const Route = createFileRoute("/watch/$slug/")({
     const media = await getMediaBySlug(params.slug)
     if (!media) throw notFound()
 
+    if (params.slug !== media.slug) {
+      throw redirect({
+        to: "/watch/$slug",
+        params: { slug: media.slug },
+        statusCode: 301,
+      })
+    }
+
     const [similar, players] = await Promise.all([
       getMediaSimilar(media),
       getMediaPlayers(media),
@@ -26,13 +34,21 @@ export const Route = createFileRoute("/watch/$slug/")({
 
     const { media } = loaderData
     const title = `${media.title} (${media.year}) смотреть онлайн — LORDFILM`
+    const isSeries =
+      media.isSeries || media.type === "tv-series" || media.type === "animated-series"
+    const hasBackdrop = Boolean(media.backdrop)
+    const image = media.backdrop || media.poster
 
     return {
       ...buildSeoHead({
         title,
         description: media.shortDescription || media.description,
         path: `/watch/${media.slug}`,
-        image: media.poster,
+        image,
+        imageAlt: `Кадр из «${media.title}» (${media.year})`,
+        imageWidth: hasBackdrop ? 1344 : 600,
+        imageHeight: hasBackdrop ? 756 : 900,
+        type: isSeries ? "video.tv_show" : "video.movie",
       }),
       scripts: [
         {

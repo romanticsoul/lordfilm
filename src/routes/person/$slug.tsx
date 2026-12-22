@@ -67,6 +67,7 @@ export const Route = createFileRoute("/person/$slug")({
         description,
         path: canonicalPath,
         image: person.photo,
+        imageAlt: `${person.name} — фото`,
         type: "profile",
       }),
       scripts: [
