@@ -1,3 +1,5 @@
+import type { VariantProps } from "class-variance-authority"
+
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
 import { Link } from "@tanstack/react-router"
 
@@ -10,9 +12,37 @@ import {
   PaginationItem,
 } from "@shared/ui/pagination"
 
+type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>
+
+const MEDIA_PAGINATION_VARIANTS = {
+  default: {
+    content: "",
+    action: "default",
+    page: "icon",
+    ellipsis: "",
+  },
+  lg: {
+    content: "gap-1.5",
+    action: "lg",
+    page: "icon-lg",
+    ellipsis: "size-10",
+  },
+} satisfies Record<
+  "default" | "lg",
+  {
+    content: string
+    action: ButtonSize
+    page: ButtonSize
+    ellipsis: string
+  }
+>
+
+type MediaPaginationVariant = keyof typeof MEDIA_PAGINATION_VARIANTS
+
 type MediaPaginationProps = {
   page: number
   totalPages: number
+  variant?: MediaPaginationVariant
   className?: string
 }
 
@@ -42,17 +72,23 @@ function getPageItems(page: number, totalPages: number): PageItem[] {
   return [1, "ellipsis-start", page - 1, page, page + 1, "ellipsis-end", totalPages]
 }
 
-export function MediaPagination({ page, totalPages, className }: MediaPaginationProps) {
+export function MediaPagination({
+  page,
+  totalPages,
+  variant = "default",
+  className,
+}: MediaPaginationProps) {
   if (totalPages <= 1) return null
 
   const currentPage = Math.min(Math.max(page, 1), totalPages)
   const items = getPageItems(currentPage, totalPages)
   const isFirstPage = currentPage <= 1
   const isLastPage = currentPage >= totalPages
+  const styles = MEDIA_PAGINATION_VARIANTS[variant]
 
   return (
     <Pagination className={cn("py-4", className)}>
-      <PaginationContent className="flex-wrap">
+      <PaginationContent className={cn("flex-wrap justify-center", styles.content)}>
         <PaginationItem>
           <Link
             to="."
@@ -63,7 +99,7 @@ export function MediaPagination({ page, totalPages, className }: MediaPagination
             aria-label="Предыдущая страница"
             aria-disabled={isFirstPage}
             className={cn(
-              buttonVariants({ variant: "ghost", size: "default" }),
+              buttonVariants({ variant: "ghost", size: styles.action }),
               "pl-2!",
               isFirstPage && "pointer-events-none opacity-50",
             )}
@@ -86,7 +122,7 @@ export function MediaPagination({ page, totalPages, className }: MediaPagination
                 className={cn(
                   buttonVariants({
                     variant: item === currentPage ? "outline" : "ghost",
-                    size: "icon",
+                    size: styles.page,
                   }),
                 )}
               >
@@ -95,7 +131,7 @@ export function MediaPagination({ page, totalPages, className }: MediaPagination
             </PaginationItem>
           ) : (
             <PaginationItem key={item}>
-              <PaginationEllipsis />
+              <PaginationEllipsis className={styles.ellipsis} />
             </PaginationItem>
           ),
         )}
@@ -110,7 +146,7 @@ export function MediaPagination({ page, totalPages, className }: MediaPagination
             aria-label="Следующая страница"
             aria-disabled={isLastPage}
             className={cn(
-              buttonVariants({ variant: "ghost", size: "default" }),
+              buttonVariants({ variant: "ghost", size: styles.action }),
               "pr-2!",
               isLastPage && "pointer-events-none opacity-50",
             )}

@@ -41,7 +41,11 @@ export function SearchResults({ query, response }: SearchResultsProps) {
         }
       />
 
-      <MediaPagination page={response.page} totalPages={response.totalPages} />
+      <MediaPagination
+        page={response.page}
+        totalPages={response.totalPages}
+        variant="lg"
+      />
     </div>
   )
 }

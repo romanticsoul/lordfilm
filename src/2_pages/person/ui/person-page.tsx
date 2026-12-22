@@ -209,6 +209,7 @@ export function PersonPage({ person, filmography }: PersonPageProps) {
             <MediaPagination
               page={filmography.page}
               totalPages={filmography.totalPages}
+              variant="lg"
             />
           </>
         ) : (
