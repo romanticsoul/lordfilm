@@ -1,6 +1,11 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 
-import { createMediaJsonLd, getMediaBySlug, getMediaSimilar } from "@entities/media"
+import {
+  createMediaJsonLd,
+  getKinoboxPlayers,
+  getMediaBySlug,
+  getMediaSimilar,
+} from "@entities/media"
 import { WatchPage, WatchPageSkeleton } from "@pages/watch"
 import { buildSeoHead } from "@shared/lib/seo-head"
 
@@ -9,9 +14,12 @@ export const Route = createFileRoute("/watch/$slug/")({
     const media = await getMediaBySlug(params.slug)
     if (!media) throw notFound()
 
-    const similar = await getMediaSimilar(media)
+    const [similar, players] = await Promise.all([
+      getMediaSimilar(media),
+      getKinoboxPlayers(media.id),
+    ])
 
-    return { media, similar }
+    return { media, similar, players }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
@@ -39,7 +47,7 @@ export const Route = createFileRoute("/watch/$slug/")({
 })
 
 function WatchRoute() {
-  const { media, similar } = Route.useLoaderData()
+  const { media, similar, players } = Route.useLoaderData()
 
-  return <WatchPage media={media} similar={similar} />
+  return <WatchPage media={media} similar={similar} players={players} />
 }

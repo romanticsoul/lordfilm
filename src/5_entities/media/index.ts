@@ -6,6 +6,7 @@ export { getMedia } from "./api/get-media"
 export { getMediaBySlug } from "./api/get-media-by-slug"
 export { getCatalogFacetNames } from "./api/get-facet-names"
 export { getMediaSimilar } from "./api/get-media-similar"
+export { getKinoboxPlayers } from "./api/get-kinobox-players"
 export { getTopRatedMedia } from "./api/get-top-rated-media"
 export { searchMediaSuggestions } from "./api/server-fns"
 
@@ -57,6 +58,7 @@ export {
 } from "./model/facets"
 export type {
   GetMediaParams,
+  KinoboxPlayer,
   Media,
   MediaCreditPerson,
   MediaProfession,

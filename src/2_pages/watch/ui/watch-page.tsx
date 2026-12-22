@@ -1,4 +1,4 @@
-import { type Media, MediaGrid } from "@entities/media"
+import { type KinoboxPlayer, type Media, MediaGrid } from "@entities/media"
 
 import { getWatchPlayerHeading } from "../model/seo"
 import { WatchDetails } from "./watch-details"
@@ -8,9 +8,10 @@ import { WatchPlayer } from "./watch-player"
 type WatchPageProps = {
   media: Media
   similar: Media[]
+  players: KinoboxPlayer[]
 }
 
-export function WatchPage({ media, similar }: WatchPageProps) {
+export function WatchPage({ media, similar, players }: WatchPageProps) {
   const playerHeading = getWatchPlayerHeading(media)
   return (
     <div className="pb-10">
@@ -36,7 +37,7 @@ export function WatchPage({ media, similar }: WatchPageProps) {
             плеерах не наша: она относится к источникам видео.
           </p>
         </div>
-        <WatchPlayer media={media} />
+        <WatchPlayer media={media} players={players} />
       </section>
 
       {similar.length > 0 ? (
