@@ -1,24 +1,21 @@
 import { IconPlayerPlayFilled } from "@tabler/icons-react"
 
-import type { KinoboxPlayer, Media } from "@entities/media"
+import type { Media, MediaPlayer } from "@entities/media"
 
 import { AppImage } from "@shared/ui/image"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui/tabs"
 
 type WatchPlayerProps = {
   media: Media
-  players: KinoboxPlayer[]
+  players: MediaPlayer[]
 }
 
 export function WatchPlayer({ media, players }: WatchPlayerProps) {
-  // Как в movie-site: последний источник Kinobox часто нерабочий.
-  const visiblePlayers = players.length > 1 ? players.slice(0, -1) : players
-
-  if (visiblePlayers.length === 0) {
+  if (players.length === 0) {
     return <PlayerFallback media={media} />
   }
 
-  const tabs = visiblePlayers.map((player, index) => ({
+  const tabs = players.map((player, index) => ({
     id: player.id,
     url: player.url,
     name: player.name,
@@ -41,7 +38,7 @@ export function WatchPlayer({ media, players }: WatchPlayerProps) {
       {tabs.map((player, index) => (
         <TabsContent key={player.value} value={player.value}>
           <div className="relative aspect-video w-full overflow-hidden rounded-2xl border bg-black">
-            {/* eslint-disable-next-line react/iframe-missing-sandbox -- плееры Kinobox требуют полноценный iframe */}
+            {/* eslint-disable-next-line react/iframe-missing-sandbox -- плееры требуют полноценный iframe */}
             <iframe
               src={player.url}
               title={`Плеер для просмотра: ${media.title} (${player.name})`}

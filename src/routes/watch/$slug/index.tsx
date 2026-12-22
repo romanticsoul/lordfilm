@@ -2,8 +2,8 @@ import { createFileRoute, notFound } from "@tanstack/react-router"
 
 import {
   createMediaJsonLd,
-  getKinoboxPlayers,
   getMediaBySlug,
+  getMediaPlayers,
   getMediaSimilar,
 } from "@entities/media"
 import { WatchPage, WatchPageSkeleton } from "@pages/watch"
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/watch/$slug/")({
 
     const [similar, players] = await Promise.all([
       getMediaSimilar(media),
-      getKinoboxPlayers(media.id),
+      getMediaPlayers(media),
     ])
 
     return { media, similar, players }

@@ -1,4 +1,4 @@
-import { type KinoboxPlayer, type Media, MediaGrid } from "@entities/media"
+import { type Media, MediaGrid, type MediaPlayer } from "@entities/media"
 
 import { getWatchPlayerHeading } from "../model/seo"
 import { WatchDetails } from "./watch-details"
@@ -8,7 +8,7 @@ import { WatchPlayer } from "./watch-player"
 type WatchPageProps = {
   media: Media
   similar: Media[]
-  players: KinoboxPlayer[]
+  players: MediaPlayer[]
 }
 
 export function WatchPage({ media, similar, players }: WatchPageProps) {

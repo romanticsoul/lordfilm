@@ -89,8 +89,17 @@ export type MediaSuggestion = Pick<
   "id" | "slug" | "title" | "year" | "type" | "poster" | "ratingKp"
 >
 
-export type KinoboxPlayer = {
+export type MediaPlayer = {
   id: number
-  url: string
+  provider: string
   name: string
+  url: string
+}
+
+export type MediaPlayerContext = {
+  kinopoiskId: number
+  title: string
+  year: number
+  type: MediaType
+  isSeries: boolean
 }
