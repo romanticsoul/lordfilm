@@ -62,7 +62,11 @@ export type GetMediaParams = {
   excludeCountries?: string[]
   ratingKpFrom?: number
   ratingKpTo?: number
-  studio?: string
+  ratingImdbFrom?: number
+  ratingImdbTo?: number
+  votesKpFrom?: number
+  votesKpTo?: number
+  studios?: string[]
   yearFrom?: number
   yearTo?: number
   query?: string

@@ -35,6 +35,16 @@ export const STATUS_LABEL: Record<MediaStatus, string> = {
   "post-production": "Постпродакшн",
 }
 
+export const ADULT_EXCLUDED_GENRES = ["для взрослых"] as const
+
+export const NON_FICTION_EXCLUDED_GENRES = [
+  "документальный",
+  "мюзикл",
+  "музыка",
+  "концерт",
+  "реальное ТВ",
+] as const
+
 export const SORT_OPTIONS = [
   { value: "default", label: "По популярности" },
   { value: "rating", label: "По рейтингу" },

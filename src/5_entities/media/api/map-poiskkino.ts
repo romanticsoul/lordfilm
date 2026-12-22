@@ -87,6 +87,27 @@ function normalizeRating(value: number | undefined): number | undefined {
   return Math.min(10, Math.max(0, value))
 }
 
+function normalizeVotes(value: number | undefined): number | undefined {
+  if (value === undefined) return undefined
+  if (!Number.isFinite(value)) return undefined
+  return Math.max(0, Math.trunc(value))
+}
+
+function normalizeStringList(values: string[] | undefined): string[] | undefined {
+  if (!values?.length) return undefined
+  const list = [...new Set(values.map((value) => value.trim()).filter(Boolean))]
+  return list.length > 0 ? list : undefined
+}
+
+function formatRange(
+  from: number | undefined,
+  to: number | undefined,
+): string | undefined {
+  if (from === undefined && to === undefined) return undefined
+  if (from !== undefined && from === to) return String(from)
+  return `${from ?? ""}-${to ?? ""}`
+}
+
 export function normalizeGetMediaParams(params: GetMediaParams): GetMediaParams {
   const result: GetMediaParams = {}
 
@@ -110,7 +131,16 @@ export function normalizeGetMediaParams(params: GetMediaParams): GetMediaParams 
   if (ratingKpFrom !== undefined) result.ratingKpFrom = ratingKpFrom
   const ratingKpTo = normalizeRating(params.ratingKpTo)
   if (ratingKpTo !== undefined) result.ratingKpTo = ratingKpTo
-  if (params.studio?.trim()) result.studio = params.studio.trim()
+  const ratingImdbFrom = normalizeRating(params.ratingImdbFrom)
+  if (ratingImdbFrom !== undefined) result.ratingImdbFrom = ratingImdbFrom
+  const ratingImdbTo = normalizeRating(params.ratingImdbTo)
+  if (ratingImdbTo !== undefined) result.ratingImdbTo = ratingImdbTo
+  const votesKpFrom = normalizeVotes(params.votesKpFrom)
+  if (votesKpFrom !== undefined) result.votesKpFrom = votesKpFrom
+  const votesKpTo = normalizeVotes(params.votesKpTo)
+  if (votesKpTo !== undefined) result.votesKpTo = votesKpTo
+  const studios = normalizeStringList(params.studios)
+  if (studios) result.studios = studios
   if (params.yearFrom !== undefined) result.yearFrom = Math.trunc(params.yearFrom)
   if (params.yearTo !== undefined) result.yearTo = Math.trunc(params.yearTo)
   if (params.query?.trim()) result.query = params.query.trim()
@@ -155,16 +185,17 @@ export function buildMovieListQuery(params: GetMediaParams): PoiskkinoQueryParam
   ]
   if (countryFilters.length > 0) query["countries.name"] = countryFilters
 
-  if (normalized.studio) query["studios.name"] = [normalized.studio]
+  if (normalized.studios?.length) query["studios.name"] = normalized.studios
   if (normalized.isSeries !== undefined) query.isSeries = normalized.isSeries
 
-  if (normalized.ratingKpFrom !== undefined || normalized.ratingKpTo !== undefined) {
-    const { ratingKpFrom, ratingKpTo } = normalized
-    query["rating.kp"] =
-      ratingKpFrom !== undefined && ratingKpFrom === ratingKpTo
-        ? String(ratingKpFrom)
-        : `${ratingKpFrom ?? ""}-${ratingKpTo ?? ""}`
-  }
+  const ratingKp = formatRange(normalized.ratingKpFrom, normalized.ratingKpTo)
+  if (ratingKp !== undefined) query["rating.kp"] = ratingKp
+
+  const ratingImdb = formatRange(normalized.ratingImdbFrom, normalized.ratingImdbTo)
+  if (ratingImdb !== undefined) query["rating.imdb"] = ratingImdb
+
+  const votesKp = formatRange(normalized.votesKpFrom, normalized.votesKpTo)
+  if (votesKp !== undefined) query["votes.kp"] = votesKp
 
   if (normalized.yearFrom !== undefined || normalized.yearTo !== undefined) {
     const { yearFrom, yearTo } = normalized

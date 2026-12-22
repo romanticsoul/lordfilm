@@ -17,6 +17,7 @@ import type {
   MediaType,
 } from "../model/types"
 
+import { NON_FICTION_EXCLUDED_GENRES } from "../model/constants"
 import {
   buildMovieListQuery,
   mapMediaDetail,
@@ -145,14 +146,22 @@ export const featuredMoviesServerFn = createServerFn({ method: "GET" })
     limit: clampInteger(data.limit, 1, 10),
   }))
   .handler(async ({ data }): Promise<Media[]> => {
+    const currentYear = new Date().getFullYear()
+    const query = buildMovieListQuery({
+      types: ["movie", "tv-series"],
+      excludeGenres: [...NON_FICTION_EXCLUDED_GENRES],
+      ratingKpFrom: 6,
+      ratingKpTo: 10,
+      votesKpFrom: 10000,
+      yearFrom: currentYear - 2,
+      yearTo: currentYear,
+      sort: "default",
+      limit: data.limit,
+      page: 1,
+    })
     const response = await requestPoiskkino<PoiskkinoListResponse<PoiskkinoMovieSummary>>(
       "/v1/movies",
-      {
-        sort: "-votes.kp",
-        limit: data.limit,
-        page: 1,
-        include: "genres",
-      },
+      query,
     )
     const items = await Promise.all(
       response.docs.map(async (doc) => {
@@ -168,16 +177,17 @@ export const topRatedMoviesServerFn = createServerFn({ method: "GET" })
     limit: clampInteger(data.limit, 1, 50),
   }))
   .handler(async ({ data }): Promise<Media[]> => {
+    const query = buildMovieListQuery({
+      types: ["movie", "tv-series"],
+      excludeGenres: [...NON_FICTION_EXCLUDED_GENRES],
+      votesKpFrom: 100000,
+      sort: "rating",
+      limit: data.limit,
+      page: 1,
+    })
     const response = await requestPoiskkino<PoiskkinoListResponse<PoiskkinoMovieSummary>>(
       "/v1/movies",
-      {
-        type: ["movie", "tv-series"],
-        "votes.kp": "100000-",
-        sort: "-rating.kp",
-        limit: data.limit,
-        page: 1,
-        include: "genres",
-      },
+      query,
     )
     return response.docs.map(mapMediaSummary)
   })

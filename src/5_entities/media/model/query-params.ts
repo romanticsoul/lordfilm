@@ -136,7 +136,7 @@ export function buildCollectionMediaParams(
     excludeGenres: collection.filters.excludeGenres,
     countries: collection.filters.countries,
     excludeCountries: collection.filters.excludeCountries,
-    studio: collection.filters.studio,
+    studios: collection.filters.studios,
     isSeries: collection.filters.isSeries,
     ...getYearRange(query.year),
     sort: query.sort,

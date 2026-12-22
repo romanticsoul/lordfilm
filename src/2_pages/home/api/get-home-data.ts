@@ -31,9 +31,15 @@ async function getHomeRow(slug: string, title: string): Promise<HomeRow> {
   const collection = getCollectionBySlug(slug)
   if (!collection) return { slug, title, items: [] }
 
+  const currentYear = new Date().getFullYear()
   const response = await getMedia({
     ...collection.filters,
-    sort: "rating",
+    ratingImdbFrom: 7,
+    ratingImdbTo: 10,
+    votesKpFrom: 1000,
+    yearFrom: currentYear - 2,
+    yearTo: currentYear,
+    sort: "default",
     limit: 10,
   })
 
