@@ -11,6 +11,7 @@ type WatchPageProps = {
 }
 
 export function WatchPage({ media, similar }: WatchPageProps) {
+  const playerHeading = getWatchPlayerHeading(media)
   return (
     <div className="pb-10">
       <WatchDetails media={media} hasSimilar={similar.length > 0} />
@@ -27,7 +28,8 @@ export function WatchPage({ media, similar }: WatchPageProps) {
             id="player-heading"
             className="font-display text-xl leading-tight font-bold tracking-tight text-balance sm:text-2xl"
           >
-            {getWatchPlayerHeading(media)}
+            {playerHeading.lead}{" "}
+            <span className="text-foreground/45">{playerHeading.meta}</span>
           </h2>
           <p className="max-w-3xl text-sm text-pretty text-muted-foreground">
             Если возникли проблемы при просмотре — попробуйте другой плеер. Реклама в

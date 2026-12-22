@@ -9,5 +9,8 @@ const WATCH_ONLINE_LABEL: Record<Media["type"], string> = {
 }
 
 export function getWatchPlayerHeading(media: Pick<Media, "title" | "year" | "type">) {
-  return `Смотреть ${WATCH_ONLINE_LABEL[media.type]} «${media.title}» (${media.year}) онлайн бесплатно в хорошем качестве`
+  return {
+    lead: `Смотреть ${WATCH_ONLINE_LABEL[media.type]} «${media.title}»`,
+    meta: `(${media.year}) онлайн бесплатно в хорошем качестве`,
+  }
 }
