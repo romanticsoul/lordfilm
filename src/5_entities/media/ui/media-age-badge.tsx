@@ -1,5 +1,6 @@
 import { cn } from "@shared/lib/utils"
-import { Badge } from "@shared/ui/badge"
+
+import { MEDIA_CHIP_CLASS } from "./media-chip"
 
 type MediaAgeBadgeProps = {
   age: number | null | undefined
@@ -9,12 +10,5 @@ type MediaAgeBadgeProps = {
 export function MediaAgeBadge({ age, className }: MediaAgeBadgeProps) {
   if (!age) return null
 
-  return (
-    <Badge
-      variant="outline"
-      className={cn("bg-background/70 font-semibold backdrop-blur-sm", className)}
-    >
-      {age}+
-    </Badge>
-  )
+  return <span className={cn(MEDIA_CHIP_CLASS, className)}>{age}+</span>
 }

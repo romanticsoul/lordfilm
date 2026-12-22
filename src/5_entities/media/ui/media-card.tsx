@@ -8,6 +8,7 @@ import type { MediaType } from "../model/types"
 
 import { TYPE_LABEL } from "../model/constants"
 import { MediaAgeBadge } from "./media-age-badge"
+import { MEDIA_CHIP_CLASS } from "./media-chip"
 import { MediaRatingBadge } from "./media-rating-badge"
 
 const DEFAULT_SIZES =
@@ -85,9 +86,7 @@ export function MediaCard({
           {primaryRole || showAgeBadge ? (
             <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1">
               {primaryRole ? (
-                <span className="inline-flex h-5 items-center rounded-full bg-black/75 px-2 text-[11px] font-semibold text-white backdrop-blur-sm">
-                  {primaryRole.label}
-                </span>
+                <span className={MEDIA_CHIP_CLASS}>{primaryRole.label}</span>
               ) : null}
               {showAgeBadge ? <MediaAgeBadge age={ageRating} /> : null}
             </div>
