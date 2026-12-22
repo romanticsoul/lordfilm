@@ -15,7 +15,7 @@ import {
 } from "@shared/ui/combobox"
 import { AppImage } from "@shared/ui/image"
 
-const SUGGESTIONS_LIMIT = 5
+const SUGGESTIONS_LIMIT = 4
 const DEBOUNCE_MS = 180
 
 type SearchInputProps = {
