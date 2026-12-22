@@ -8,8 +8,8 @@ type MediaRatingBadgeProps = {
 }
 
 function getStarColor(rating: number) {
-  if (rating > 8) return "text-yellow-400"
-  if (rating < 6) return "text-zinc-400"
+  if (rating >= 8) return "text-yellow-400"
+  if (rating <= 6) return "text-zinc-400"
   return "text-primary"
 }
 
