@@ -1,5 +1,5 @@
 import { IconSearch } from "@tabler/icons-react"
-import { useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useServerFn } from "@tanstack/react-start"
 import { useEffect, useRef, useState } from "react"
 
@@ -24,7 +24,6 @@ type SearchInputProps = {
 }
 
 export function SearchInput({ className, onNavigate }: SearchInputProps) {
-  const navigate = useNavigate()
   const anchorRef = useRef<HTMLDivElement>(null)
   const searchMedia = useServerFn(searchMediaSuggestions)
   const [inputValue, setInputValue] = useState("")
@@ -65,11 +64,10 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
     }
   }, [inputValue, searchMedia])
 
-  function navigateToWatch(slug: string) {
+  function handleItemNavigate() {
     setOpen(false)
     setInputValue("")
     onNavigate?.()
-    void navigate({ to: "/watch/$slug", params: { slug } })
   }
 
   return (
@@ -81,7 +79,7 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
         inputValue={inputValue}
         onInputValueChange={(value) => setInputValue(value)}
         onValueChange={(item: MediaSuggestion | null) => {
-          if (item) navigateToWatch(item.slug)
+          if (item) handleItemNavigate()
         }}
         itemToStringLabel={(item: MediaSuggestion) => item.title}
         itemToStringValue={(item: MediaSuggestion) => item.slug}
@@ -99,7 +97,19 @@ export function SearchInput({ className, onNavigate }: SearchInputProps) {
           <ComboboxEmpty>{isLoading ? "Ищем..." : "Ничего не нашлось"}</ComboboxEmpty>
           <ComboboxList>
             {(item: MediaSuggestion) => (
-              <ComboboxItem key={item.id} value={item} className="gap-3 rounded-xl py-2">
+              <ComboboxItem
+                key={item.id}
+                value={item}
+                nativeButton={false}
+                render={
+                  <Link
+                    to="/watch/$slug"
+                    params={{ slug: item.slug }}
+                    onClick={handleItemNavigate}
+                  />
+                }
+                className="gap-3 rounded-xl py-2"
+              >
                 <AppImage
                   src={item.poster}
                   alt=""
