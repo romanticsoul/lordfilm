@@ -10,9 +10,36 @@ type WatchPlayerProps = {
   players: MediaPlayer[]
 }
 
+type PlayerFrameProps = {
+  media: Media
+  player: Pick<MediaPlayer, "name" | "url">
+  eager?: boolean
+}
+
+function PlayerFrame({ media, player, eager = false }: PlayerFrameProps) {
+  return (
+    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border bg-black">
+      {/* eslint-disable-next-line react/iframe-missing-sandbox -- плееры требуют полноценный iframe */}
+      <iframe
+        src={player.url}
+        title={`Плеер для просмотра: ${media.title} (${player.name})`}
+        className="absolute inset-0 size-full"
+        allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+        allowFullScreen
+        loading={eager ? "eager" : "lazy"}
+      />
+    </div>
+  )
+}
+
 export function WatchPlayer({ media, players }: WatchPlayerProps) {
-  if (players.length === 0) {
+  const firstPlayer = players[0]
+  if (!firstPlayer) {
     return <PlayerFallback media={media} />
+  }
+
+  if (players.length === 1) {
+    return <PlayerFrame media={media} player={firstPlayer} eager />
   }
 
   const tabs = players.map((player, index) => ({
@@ -37,17 +64,7 @@ export function WatchPlayer({ media, players }: WatchPlayerProps) {
 
       {tabs.map((player, index) => (
         <TabsContent key={player.value} value={player.value}>
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border bg-black">
-            {/* eslint-disable-next-line react/iframe-missing-sandbox -- плееры требуют полноценный iframe */}
-            <iframe
-              src={player.url}
-              title={`Плеер для просмотра: ${media.title} (${player.name})`}
-              className="absolute inset-0 size-full"
-              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-              allowFullScreen
-              loading={index === 0 ? "eager" : "lazy"}
-            />
-          </div>
+          <PlayerFrame media={media} player={player} eager={index === 0} />
         </TabsContent>
       ))}
     </Tabs>
