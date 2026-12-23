@@ -58,7 +58,6 @@ export function WatchInfo({ media }: WatchInfoProps) {
     (fact): fact is { label: string; value: string } =>
       typeof fact.value === "string" && fact.value.length > 0,
   )
-  const hasImdb = Boolean(media.ratingImdb)
 
   return (
     <div className="container grid gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
@@ -134,52 +133,41 @@ export function WatchInfo({ media }: WatchInfoProps) {
               </div>
             ))}
 
-            <div
-              className={cn(
-                "flex items-center gap-2.5 py-2.5 text-xs whitespace-nowrap",
-                hasImdb && "justify-between",
-              )}
-            >
-              <span className="flex items-center gap-1.5">
-                <IconStarFilled
-                  className={cn("size-3 shrink-0", getRatingStarClass(media.ratingKp))}
-                />
-                <span className="text-muted-foreground">Кинопоиск</span>
-                <span className="text-sm font-semibold tabular-nums">
-                  {media.ratingKp.toFixed(1)}
-                </span>
-                {media.votes > 0 ? (
-                  <span
-                    className="text-muted-foreground"
-                    title={`${formatVotes(media.votes)} оценок`}
-                  >
-                    {formatVotes(media.votes)}
-                  </span>
-                ) : null}
-              </span>
-
-              {media.ratingImdb ? (
-                <span className="flex items-center gap-1.5">
+            <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
+              <span className="text-muted-foreground">Рейтинг</span>
+              <div className="flex flex-col items-end gap-1">
+                <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
                   <IconStarFilled
                     className={cn(
-                      "size-3 shrink-0",
-                      getRatingStarClass(media.ratingImdb),
+                      "size-3.5 shrink-0",
+                      getRatingStarClass(media.ratingKp),
                     )}
                   />
-                  <span className="text-muted-foreground">IMDb</span>
-                  <span className="text-sm font-semibold tabular-nums">
-                    {media.ratingImdb.toFixed(1)}
-                  </span>
-                  {media.votesImdb && media.votesImdb > 0 ? (
-                    <span
-                      className="text-muted-foreground"
-                      title={`${formatVotes(media.votesImdb)} оценок`}
-                    >
-                      {formatVotes(media.votesImdb)}
+                  Кинопоиск {media.ratingKp.toFixed(1)}
+                  {media.votes > 0 ? (
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {formatVotes(media.votes)} оценок
                     </span>
                   ) : null}
                 </span>
-              ) : null}
+
+                {media.ratingImdb ? (
+                  <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
+                    <IconStarFilled
+                      className={cn(
+                        "size-3.5 shrink-0",
+                        getRatingStarClass(media.ratingImdb),
+                      )}
+                    />
+                    IMDb {media.ratingImdb.toFixed(1)}
+                    {media.votesImdb && media.votesImdb > 0 ? (
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {formatVotes(media.votesImdb)} оценок
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
+              </div>
             </div>
           </CardContent>
         </Card>
