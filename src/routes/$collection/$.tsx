@@ -12,38 +12,41 @@ import {
   getCollectionBySlug,
   getMedia,
   type MediaQueryParams,
-  resolveMediaFacet,
+  resolveCollectionFacetPath,
   validateFacetSearch,
 } from "@entities/media"
 import { CollectionPage, CollectionPageSkeleton } from "@pages/collection"
 import { SITE_URL } from "@shared/config/site"
 import { buildSeoHead } from "@shared/lib/seo-head"
 
-export const Route = createFileRoute("/$collection/$facet")({
+export const Route = createFileRoute("/$collection/$")({
   validateSearch: validateFacetSearch,
   loaderDeps: ({ search }) => facetSearchToQuery(search),
   loader: async ({ params, deps }) => {
     const collection = getCollectionBySlug(params.collection)
-    if (!collection || collection.parentSlug !== null) throw notFound()
+    if (!collection) throw notFound()
 
+    const rawSplat = params["_splat"] ?? ""
+    const rawSegments = rawSplat.split("/").filter(Boolean)
     const names = await getCatalogFacetNames()
-    const facet = resolveMediaFacet(params.facet, names)
-    if (!facet) throw notFound()
+    const resolved = resolveCollectionFacetPath(rawSegments, names)
+    if (!resolved) throw notFound()
 
-    if (facet.slug !== params.facet) {
+    const canonicalSplat = resolved.segments.join("/")
+    if (rawSplat !== canonicalSplat) {
       throw redirect({
-        to: "/$collection/$facet",
-        params: { collection: collection.slug, facet: facet.slug },
+        to: "/$collection/$",
+        params: { collection: collection.slug, _splat: canonicalSplat },
         search: facetQueryToSearch(deps),
         statusCode: 301,
       })
     }
 
-    const response = await getMedia(buildFacetMediaParams(collection, facet, deps))
+    const response = await getMedia(buildFacetMediaParams(collection, resolved, deps))
     if (response.totalPages > 0 && deps.page > response.totalPages) {
       throw redirect({
-        to: "/$collection/$facet",
-        params: { collection: collection.slug, facet: facet.slug },
+        to: "/$collection/$",
+        params: { collection: collection.slug, _splat: canonicalSplat },
         search: facetQueryToSearch({ ...deps, page: response.totalPages }),
         statusCode: 302,
       })
@@ -51,30 +54,30 @@ export const Route = createFileRoute("/$collection/$facet")({
 
     const seo = buildFacetSeo(
       collection,
-      facet,
+      resolved,
       response.totalCount,
       response.page,
       response.items[0]?.title,
     )
-    const related = buildRelatedFacets(facet, names).map((item) => ({
-      label: item.label,
-      facet: item.facet.slug,
-    }))
-    const hasExtraFilters =
-      deps.year !== null || deps.region !== null || deps.sort !== "default"
-    const noindex = response.totalCount < FACET_MIN_INDEX_TITLES || hasExtraFilters
-    return { collection, facet, response, seo, related, noindex }
+    const related = buildRelatedFacets(resolved, names)
+    const noindex =
+      response.totalCount < FACET_MIN_INDEX_TITLES || deps.sort !== "default"
+    return { collection, resolved, response, seo, related, noindex }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
 
-    const { collection, facet, response, seo, noindex } = loaderData
+    const { collection, resolved, response, seo, noindex } = loaderData
+    const parent = collection.parentSlug
+      ? getCollectionBySlug(collection.parentSlug)
+      : null
     const breadcrumbs = [
       { name: "Главная", url: `${SITE_URL}/` },
+      ...(parent ? [{ name: parent.chipTitle, url: `${SITE_URL}/${parent.slug}` }] : []),
       { name: collection.chipTitle, url: `${SITE_URL}/${collection.slug}` },
       {
         name: seo.breadcrumbLabel,
-        url: `${SITE_URL}/${collection.slug}/${facet.slug}`,
+        url: `${SITE_URL}/${collection.slug}/${resolved.segments.join("/")}`,
       },
     ]
     const jsonLd = createCollectionJsonLd({
@@ -107,13 +110,14 @@ export const Route = createFileRoute("/$collection/$facet")({
 function FacetRoute() {
   const search = Route.useSearch()
   const facetQuery = facetSearchToQuery(search)
-  const { collection, facet, response, seo, related } = Route.useLoaderData()
+  const { collection, resolved, response, seo, related } = Route.useLoaderData()
   const query: MediaQueryParams = {
     q: "",
-    genre: null,
-    year: facet.kind === "genre" ? facetQuery.year : null,
-    region: facet.kind === "genre" ? facetQuery.region : null,
-    sort: facet.kind === "genre" ? facetQuery.sort : "default",
+    genre: resolved.filters.genre,
+    year: resolved.filters.year,
+    region: resolved.filters.region,
+    country: resolved.filters.country,
+    sort: facetQuery.sort,
     page: response.page,
   }
 
@@ -127,8 +131,9 @@ function FacetRoute() {
         description: seo.description,
         breadcrumbLabel: seo.breadcrumbLabel,
         related,
-        genreSlug: facet.kind === "genre" ? facet.slug : undefined,
-        genreLabel: facet.kind === "genre" ? facet.value : undefined,
+        showFilters: true,
+        genreLabel: resolved.genreName ?? undefined,
+        yearLabel: resolved.yearFilter?.fallbackLabel ?? undefined,
       }}
     />
   )

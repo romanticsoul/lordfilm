@@ -1,6 +1,7 @@
 export type MediaRegion = {
   value: string
   label: string
+  genitive: string
   countries: readonly string[]
 }
 
@@ -10,6 +11,7 @@ export const REGION_OPTIONS = [
   {
     value: "russia-cis",
     label: "Россия и СНГ",
+    genitive: "России и СНГ",
     countries: [
       "Россия",
       "СССР",
@@ -30,11 +32,13 @@ export const REGION_OPTIONS = [
   {
     value: "north-america",
     label: "Северная Америка",
+    genitive: "Северной Америки",
     countries: ["США", "Канада", "Бермуды", "Гренландия"],
   },
   {
     value: "europe",
     label: "Европа",
+    genitive: "Европы",
     countries: [
       "Великобритания",
       "Ирландия",
@@ -92,6 +96,7 @@ export const REGION_OPTIONS = [
   {
     value: "middle-east",
     label: "Турция и Ближний Восток",
+    genitive: "Турции и Ближнего Востока",
     countries: [
       "Турция",
       "Израиль",
@@ -112,6 +117,7 @@ export const REGION_OPTIONS = [
   {
     value: "east-asia",
     label: "Восточная Азия",
+    genitive: "Восточной Азии",
     countries: [
       "Япония",
       "Корея Южная",
@@ -126,6 +132,7 @@ export const REGION_OPTIONS = [
   {
     value: "south-southeast-asia",
     label: "Южная и Юго-Восточная Азия",
+    genitive: "Южной и Юго-Восточной Азии",
     countries: [
       "Индия",
       "Пакистан",
@@ -149,6 +156,7 @@ export const REGION_OPTIONS = [
   {
     value: "latin-america",
     label: "Латинская Америка",
+    genitive: "Латинской Америки",
     countries: [
       "Мексика",
       "Бразилия",
@@ -184,6 +192,7 @@ export const REGION_OPTIONS = [
   {
     value: "africa",
     label: "Африка",
+    genitive: "Африки",
     countries: [
       "ЮАР",
       "Египет",
@@ -225,6 +234,7 @@ export const REGION_OPTIONS = [
   {
     value: "oceania",
     label: "Австралия и Океания",
+    genitive: "Австралии и Океании",
     countries: [
       "Австралия",
       "Новая Зеландия",

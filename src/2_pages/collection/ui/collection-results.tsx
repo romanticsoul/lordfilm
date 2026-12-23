@@ -25,6 +25,7 @@ export function CollectionResults({
     query.genre !== null ||
     (query.year !== null && query.year !== "all") ||
     query.region !== null ||
+    query.country !== null ||
     query.sort !== "default"
 
   return (

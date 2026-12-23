@@ -36,8 +36,8 @@ export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
       key: `country-${country}`,
       node: (
         <Link
-          to="/$collection/$facet"
-          params={{ collection: collectionSlug, facet: createCountryFacetSlug(country) }}
+          to="/$collection/$"
+          params={{ collection: collectionSlug, _splat: createCountryFacetSlug(country) }}
           className={metaLinkClass}
         >
           {country}
@@ -49,8 +49,8 @@ export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
       key: `genre-${genre}`,
       node: (
         <Link
-          to="/$collection/$facet"
-          params={{ collection: collectionSlug, facet: createGenreSlug(genre) }}
+          to="/$collection/$"
+          params={{ collection: collectionSlug, _splat: createGenreSlug(genre) }}
           className={metaLinkClass}
         >
           {genre}

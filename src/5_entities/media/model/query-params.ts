@@ -36,6 +36,7 @@ export type MediaQueryParams = {
   genre: string | null
   year: string | null
   region: MediaRegionSlug | null
+  country: string | null
   sort: MediaSort
   page: number
 }
@@ -50,15 +51,11 @@ export type MediaSearch = {
 }
 
 export type FacetSearch = {
-  y?: string
-  r?: MediaRegionSlug
   s?: MediaSort
   p?: number
 }
 
 export type FacetQueryParams = {
-  year: string | null
-  region: MediaRegionSlug | null
   sort: MediaSort
   page: number
 }
@@ -85,12 +82,6 @@ function parseSortValue(value: unknown): MediaSort | undefined {
 
 export function validateFacetSearch(search: Record<string, unknown>): FacetSearch {
   const result: FacetSearch = {}
-
-  const year = getString(search.y)
-  if (year && YEAR_VALUES.has(year)) result.y = year
-
-  const region = getString(search.r)
-  if (region && isMediaRegionSlug(region)) result.r = region
 
   const sort = parseSortValue(search.s)
   if (sort) result.s = sort
@@ -128,8 +119,6 @@ export function validateMediaSearch(search: Record<string, unknown>): MediaSearc
 
 export function facetSearchToQuery(search: FacetSearch = {}): FacetQueryParams {
   return {
-    year: search.y ?? null,
-    region: isMediaRegionSlug(search.r) ? search.r : null,
     sort: search.s ?? "default",
     page: search.p ?? 1,
   }
@@ -137,8 +126,6 @@ export function facetSearchToQuery(search: FacetSearch = {}): FacetQueryParams {
 
 export function facetQueryToSearch(query: FacetQueryParams): FacetSearch {
   const search: FacetSearch = {}
-  if (query.year && query.year !== "all") search.y = query.year
-  if (query.region) search.r = query.region
   if (query.sort !== "default") search.s = query.sort
   if (query.page > 1) search.p = query.page
   return search
@@ -150,6 +137,7 @@ export function mediaSearchToQuery(search: MediaSearch = {}): MediaQueryParams {
     genre: search.g ?? null,
     year: search.y ?? null,
     region: isMediaRegionSlug(search.r) ? search.r : null,
+    country: null,
     sort: search.s ?? "default",
     page: search.p ?? 1,
   }
@@ -184,7 +172,7 @@ export function getYearRange(slug: string | null) {
   return { yearFrom: from, yearTo: to }
 }
 
-function resolveRegionCountryFilters(
+export function resolveRegionCountryFilters(
   collection: MediaCollection,
   regionSlug: MediaRegionSlug | null,
 ): Pick<GetMediaParams, "countries" | "excludeCountries"> {
@@ -266,4 +254,18 @@ export function buildSearchMediaParams(query: MediaQueryParams): GetMediaParams 
     page: query.page,
     limit: MEDIA_PAGE_SIZE,
   }
+}
+
+export function buildCollectionFilterSegments(filters: {
+  genre?: string | null
+  year?: string | null
+  region?: MediaRegionSlug | null
+  country?: string | null
+}): string[] {
+  const segments: string[] = []
+  if (filters.genre) segments.push(filters.genre)
+  if (filters.year) segments.push(filters.year)
+  const place = filters.region ?? filters.country
+  if (place) segments.push(place)
+  return segments
 }

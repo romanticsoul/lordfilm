@@ -37,9 +37,11 @@ const REGION_ITEMS = [
 type CollectionFiltersProps = {
   query: MediaQueryParams
   showRegion?: boolean
-  genreValue?: string | null
   genreLabel?: string
-  onGenreChange?: (genre: string | null) => void
+  yearLabel?: string
+  onQueryChange?: (
+    updates: Partial<Pick<MediaQueryParams, "genre" | "year" | "region" | "sort">>,
+  ) => void
   onReset?: () => void
   className?: string
 }
@@ -47,31 +49,42 @@ type CollectionFiltersProps = {
 export function CollectionFilters({
   query,
   showRegion = true,
-  genreValue,
   genreLabel,
-  onGenreChange,
+  yearLabel,
+  onQueryChange,
   onReset,
   className,
 }: CollectionFiltersProps) {
   const navigate = useNavigate()
   const [isPending, startTransition] = useTransition()
-  const activeGenre = genreValue !== undefined ? genreValue : query.genre
+  const activeGenre = query.genre
   const genreItems =
-    genreValue && !GENRE_OPTIONS.some((option) => option.value === genreValue)
+    activeGenre && !GENRE_OPTIONS.some((option) => option.value === activeGenre)
       ? [
           GENRE_ITEMS[0],
           ...GENRE_OPTIONS,
-          { value: genreValue, label: genreLabel ?? genreValue },
+          { value: activeGenre, label: genreLabel ?? activeGenre },
         ]
       : GENRE_ITEMS
+  const yearItems =
+    query.year && !YEAR_OPTIONS.some((option) => option.value === query.year)
+      ? [...YEAR_ITEMS, { value: query.year, label: yearLabel ?? query.year }]
+      : YEAR_ITEMS
 
   const hasActiveFilters =
     activeGenre !== null ||
     (query.year !== null && query.year !== "all") ||
     query.region !== null ||
+    query.country !== null ||
     query.sort !== "default"
 
-  function updateQuery(overrides: Partial<MediaQueryParams>) {
+  function updateQuery(
+    overrides: Partial<Pick<MediaQueryParams, "genre" | "year" | "region" | "sort">>,
+  ) {
+    if (onQueryChange) {
+      onQueryChange(overrides)
+      return
+    }
     const nextSearch = queryToMediaSearch({ ...query, ...overrides, page: 1 })
 
     startTransition(async () => {
@@ -100,12 +113,7 @@ export function CollectionFilters({
         value={activeGenre ?? "all"}
         onValueChange={(value) => {
           if (typeof value !== "string") return
-          const nextGenre = value === "all" ? null : value
-          if (onGenreChange) {
-            onGenreChange(nextGenre)
-            return
-          }
-          updateQuery({ genre: nextGenre })
+          updateQuery({ genre: value === "all" ? null : value })
         }}
       >
         <SelectTrigger
@@ -126,7 +134,7 @@ export function CollectionFilters({
       </Select>
 
       <Select
-        items={YEAR_ITEMS}
+        items={yearItems}
         value={query.year ?? "all"}
         onValueChange={(value) => {
           if (typeof value !== "string") return
@@ -141,7 +149,7 @@ export function CollectionFilters({
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            {YEAR_ITEMS.map((item) => (
+            {yearItems.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
               </SelectItem>

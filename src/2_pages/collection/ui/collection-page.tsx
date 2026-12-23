@@ -1,12 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router"
 
 import {
+  buildCollectionFilterSegments,
   facetQueryToSearch,
   getCollectionBySlug,
   type MediaCollection,
   type MediaQueryParams,
   type MediaResponse,
-  queryToMediaSearch,
 } from "@entities/media"
 import { CollectionFilters } from "@features/collection-filters"
 import { PAGE_TOP_OFFSET } from "@shared/config/layout"
@@ -14,16 +14,16 @@ import { cn } from "@shared/lib/utils"
 import { buttonLinkClass } from "@shared/ui/button-link"
 import { PageBreadcrumb, type PageBreadcrumbItem } from "@shared/ui/page-breadcrumb"
 
-import { CollectionChips } from "./collection-chips"
 import { CollectionResults } from "./collection-results"
 
 export type CollectionFacetView = {
   heading: string
   description: string
   breadcrumbLabel: string
-  related?: Array<{ label: string; facet: string }>
-  genreSlug?: string
+  related?: Array<{ label: string; slug: string }>
+  showFilters?: boolean
   genreLabel?: string
+  yearLabel?: string
 }
 
 type CollectionPageProps = {
@@ -67,32 +67,39 @@ export function CollectionPage({
 
   const heading = facet?.heading ?? collection.title
   const description = facet?.description ?? collection.description
-  const showFilters = !facet || Boolean(facet.genreSlug)
+  const showFilters = !facet || facet.showFilters !== false
 
-  function handleGenreChange(genre: string | null) {
-    if (!facet?.genreSlug) return
-    if (!genre) {
+  function handleQueryChange(
+    updates: Partial<Pick<MediaQueryParams, "genre" | "year" | "region" | "sort">>,
+  ) {
+    const next = { ...query, ...updates }
+    if (updates.region !== undefined && updates.region !== null) {
+      next.country = null
+    }
+    const segments = buildCollectionFilterSegments({
+      genre: next.genre,
+      year: next.year,
+      region: next.region,
+      country: next.country,
+    })
+    const search = facetQueryToSearch({ sort: next.sort, page: 1 })
+
+    if (segments.length === 0) {
       void navigate({
         to: "/$collection",
         params: { collection: collection.slug },
-        search: queryToMediaSearch({ ...query, genre: null, page: 1 }),
+        search,
       })
       return
     }
     void navigate({
-      to: "/$collection/$facet",
-      params: { collection: collection.slug, facet: genre },
-      search: facetQueryToSearch({
-        year: query.year,
-        region: query.region,
-        sort: query.sort,
-        page: 1,
-      }),
+      to: "/$collection/$",
+      params: { collection: collection.slug, _splat: segments.join("/") },
+      search,
     })
   }
 
-  function handleFacetReset() {
-    if (!facet?.genreSlug) return
+  function handleReset() {
     void navigate({
       to: "/$collection",
       params: { collection: collection.slug },
@@ -127,18 +134,14 @@ export function CollectionPage({
       </section>
 
       <div className="container flex flex-col gap-5 pt-6">
-        <CollectionChips
-          collection={collection}
-          activeSlug={facet ? null : collection.slug}
-        />
         {showFilters ? (
           <CollectionFilters
             query={query}
             showRegion={!collection.filters.countries?.length}
-            genreValue={facet?.genreSlug}
             genreLabel={facet?.genreLabel}
-            onGenreChange={facet?.genreSlug ? handleGenreChange : undefined}
-            onReset={facet?.genreSlug ? handleFacetReset : undefined}
+            yearLabel={facet?.yearLabel}
+            onQueryChange={handleQueryChange}
+            onReset={handleReset}
           />
         ) : null}
       </div>
@@ -156,9 +159,9 @@ export function CollectionPage({
           <div className="mt-3 flex flex-wrap gap-2">
             {facet.related.map((item) => (
               <Link
-                key={item.facet}
-                to="/$collection/$facet"
-                params={{ collection: collection.slug, facet: item.facet }}
+                key={item.slug}
+                to="/$collection/$"
+                params={{ collection: collection.slug, _splat: item.slug }}
                 className={buttonLinkClass({ variant: "outline", size: "sm" })}
               >
                 {item.label}

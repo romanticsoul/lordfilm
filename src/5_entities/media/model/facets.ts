@@ -5,9 +5,17 @@ import type { MediaCollection } from "./collections"
 import type { FacetQueryParams } from "./query-params"
 import type { GetMediaParams } from "./types"
 
-import { MEDIA_PAGE_SIZE, QUALITY_FILTERS, TYPE_LABEL_PLURAL } from "./constants"
-import { getYearRange } from "./query-params"
-import { getRegionBySlug } from "./regions"
+import {
+  MEDIA_PAGE_SIZE,
+  QUALITY_FILTERS,
+  TYPE_LABEL_PLURAL,
+  YEAR_OPTIONS,
+} from "./constants"
+import {
+  buildCollectionFilterSegments,
+  resolveRegionCountryFilters,
+} from "./query-params"
+import { type MediaRegionSlug, REGION_OPTIONS } from "./regions"
 
 export type CatalogFacetNames = {
   genres: string[]
@@ -20,13 +28,37 @@ export const FACET_MIN_INDEX_TITLES = 6
 
 export type RelatedFacetLink = {
   label: string
-  facet: MediaFacet
+  slug: string
 }
 
-export type MediaFacet =
-  | { kind: "genre"; slug: string; value: string }
-  | { kind: "year"; slug: string; value: number }
-  | { kind: "country"; slug: string; value: string }
+export type DynamicFacetFilters = {
+  genre: string | null
+  year: string | null
+  region: MediaRegionSlug | null
+  country: string | null
+}
+
+export type ResolvedYearFilter = {
+  slug: string
+  yearFrom?: number
+  yearTo?: number
+  headingLabel: string
+  breadcrumbLabel: string
+  fallbackLabel?: string
+}
+
+export type ResolvedFiltersFacet = {
+  kind: "filters"
+  filters: DynamicFacetFilters
+  genreName: string | null
+  yearFilter: ResolvedYearFilter | null
+  region: (typeof REGION_OPTIONS)[number] | null
+  country: string | null
+  countrySlug: string | null
+  segments: string[]
+}
+
+export type ResolvedCollectionFacet = ResolvedFiltersFacet
 
 export type FacetSeo = {
   heading: string
@@ -162,55 +194,224 @@ export function createCountryFacetSlug(country: string) {
   return slugifyTitle(country)
 }
 
-export function resolveMediaFacet(
-  rawSlug: string,
+function resolveYearFilterSlug(
+  slug: string,
   names: CatalogFacetNames,
-): MediaFacet | null {
-  const slug = rawSlug.trim().toLocaleLowerCase("ru")
-
+): ResolvedYearFilter | null {
   if (YEAR_FACET_RE.test(slug)) {
     const year = Number(slug)
     if (year < names.yearMin || year > names.yearMax) return null
-    return { kind: "year", slug, value: year }
+    return {
+      slug,
+      yearFrom: year,
+      yearTo: year,
+      headingLabel: `${year} года`,
+      breadcrumbLabel: `${year} год`,
+      fallbackLabel: String(year),
+    }
   }
 
-  const genre = names.genres.find((name) => createGenreFacetSlug(name) === slug)
-  if (genre) return { kind: "genre", slug, value: genre }
+  const option = YEAR_OPTIONS.find((item) => item.value === slug && item.value !== "all")
+  if (!option) return null
 
-  const country = names.countries.find((name) => createCountryFacetSlug(name) === slug)
-  if (country) return { kind: "country", slug, value: country }
+  if (slug === "before-1990") {
+    return {
+      slug,
+      yearTo: 1989,
+      headingLabel: "до 1990 года",
+      breadcrumbLabel: "до 1990",
+    }
+  }
 
-  return null
+  const match = /^(\d{4})-(\d{4})$/.exec(slug)
+  if (!match) return null
+  const from = Number(match[1])
+  const to = Number(match[2])
+  if (!Number.isFinite(from) || !Number.isFinite(to) || from > to) return null
+
+  return {
+    slug,
+    yearFrom: from,
+    yearTo: to,
+    headingLabel: `${from}–${to} годов`,
+    breadcrumbLabel: `${from}–${to}`,
+  }
+}
+
+export function resolveCollectionFacetPath(
+  rawSegments: string[],
+  names: CatalogFacetNames,
+): ResolvedCollectionFacet | null {
+  const segments = rawSegments
+    .map((segment) => segment.trim().toLocaleLowerCase("ru"))
+    .filter(Boolean)
+  if (segments.length === 0 || segments.length > 3) return null
+
+  let genreName: string | null = null
+  let yearFilter: ResolvedYearFilter | null = null
+  let region: (typeof REGION_OPTIONS)[number] | null = null
+  let country: string | null = null
+
+  for (const slug of segments) {
+    const matchedGenre = names.genres.find((name) => createGenreFacetSlug(name) === slug)
+    if (matchedGenre) {
+      if (genreName) return null
+      genreName = matchedGenre
+      continue
+    }
+
+    const matchedYear = resolveYearFilterSlug(slug, names)
+    if (matchedYear) {
+      if (yearFilter) return null
+      yearFilter = matchedYear
+      continue
+    }
+
+    const matchedRegion = REGION_OPTIONS.find((item) => item.value === slug)
+    if (matchedRegion) {
+      if (region || country) return null
+      region = matchedRegion
+      continue
+    }
+
+    const matchedCountry = names.countries.find(
+      (name) => createCountryFacetSlug(name) === slug,
+    )
+    if (matchedCountry) {
+      if (region || country) return null
+      country = matchedCountry
+      continue
+    }
+
+    return null
+  }
+
+  if (!genreName && !yearFilter && !region && !country) return null
+
+  const genreSlug = genreName ? createGenreFacetSlug(genreName) : null
+  const countrySlug = country ? createCountryFacetSlug(country) : null
+  const canonicalSegments = buildCollectionFilterSegments({
+    genre: genreSlug,
+    year: yearFilter?.slug ?? null,
+    region: region?.value ?? null,
+    country: countrySlug,
+  })
+
+  return {
+    kind: "filters",
+    filters: {
+      genre: genreSlug,
+      year: yearFilter?.slug ?? null,
+      region: region?.value ?? null,
+      country: countrySlug,
+    },
+    genreName,
+    yearFilter,
+    region,
+    country,
+    countrySlug,
+    segments: canonicalSegments,
+  }
+}
+
+function getFacetHeading(
+  collection: MediaCollection,
+  resolved: ResolvedFiltersFacet,
+): string {
+  const typeLabel = TYPE_LABEL_PLURAL[collection.type]
+  const subject = resolved.genreName
+    ? collection.type === "movie"
+      ? getGenreTitle(resolved.genreName)
+      : `${typeLabel} в жанре «${resolved.genreName.toLocaleLowerCase("ru")}»`
+    : typeLabel
+
+  const parts = [subject]
+  if (resolved.yearFilter) parts.push(resolved.yearFilter.headingLabel)
+  if (resolved.region) {
+    parts.push(`из ${resolved.region.genitive}`)
+  } else if (resolved.country) {
+    parts.push(getCountryFrom(resolved.country))
+  }
+  return `${parts.join(" ")} смотреть онлайн`
+}
+
+function getFacetBreadcrumbLabel(
+  collection: MediaCollection,
+  resolved: ResolvedFiltersFacet,
+): string {
+  const parts: string[] = []
+  if (resolved.genreName) {
+    parts.push(
+      collection.type === "movie"
+        ? getGenreTitle(resolved.genreName)
+        : capitalize(resolved.genreName),
+    )
+  }
+  if (resolved.yearFilter) parts.push(resolved.yearFilter.breadcrumbLabel)
+  if (resolved.region) parts.push(resolved.region.label)
+  else if (resolved.country) parts.push(getCountryLabel(resolved.country))
+  return parts.join(" · ")
 }
 
 export function buildFacetMediaParams(
   collection: MediaCollection,
-  facet: MediaFacet,
-  query: FacetQueryParams = { year: null, region: null, sort: "default", page: 1 },
+  resolved: ResolvedCollectionFacet,
+  query: FacetQueryParams = { sort: "default", page: 1 },
 ): GetMediaParams {
   const base: GetMediaParams = {
     ...QUALITY_FILTERS,
     types: collection.filters.types,
+    ...(collection.filters.genres?.length
+      ? { requiredGenres: [...collection.filters.genres] }
+      : {}),
+    ...(collection.filters.excludeGenres?.length
+      ? { excludeGenres: [...collection.filters.excludeGenres] }
+      : {}),
+    ...(collection.filters.studios?.length
+      ? { studios: [...collection.filters.studios] }
+      : {}),
+    ...(collection.filters.isSeries !== undefined
+      ? { isSeries: collection.filters.isSeries }
+      : {}),
     sort: query.sort,
     page: query.page,
     limit: MEDIA_PAGE_SIZE,
   }
 
-  if (facet.kind === "genre") {
-    const region = getRegionBySlug(query.region)
-    return {
-      ...base,
-      requiredGenres: [facet.value],
-      ...(region ? { countries: [...region.countries] } : {}),
-      ...(query.year ? getYearRange(query.year) : {}),
-    }
-  }
+  const countryFilters: Pick<GetMediaParams, "countries" | "excludeCountries"> =
+    resolved.country
+      ? (() => {
+          const baseCountries = collection.filters.countries ?? []
+          const baseExclude = collection.filters.excludeCountries ?? []
+          const impossible =
+            (baseCountries.length > 0 &&
+              !baseCountries.includes(resolved.country ?? "")) ||
+            baseExclude.includes(resolved.country ?? "")
+          const excludeCountries = impossible
+            ? [...new Set([...baseExclude, resolved.country ?? ""])]
+            : baseExclude
+          return {
+            countries: [resolved.country],
+            ...(excludeCountries.length > 0 ? { excludeCountries } : {}),
+          }
+        })()
+      : resolveRegionCountryFilters(collection, resolved.region?.value ?? null)
+  const genreNames = [
+    ...(collection.filters.genres ?? []),
+    ...(resolved.genreName ? [resolved.genreName] : []),
+  ]
 
-  if (facet.kind === "year") {
-    return { ...base, yearFrom: facet.value, yearTo: facet.value }
+  return {
+    ...base,
+    ...(genreNames.length > 0 ? { requiredGenres: [...new Set(genreNames)] } : {}),
+    ...countryFilters,
+    ...(resolved.yearFilter?.yearFrom !== undefined
+      ? { yearFrom: resolved.yearFilter.yearFrom }
+      : {}),
+    ...(resolved.yearFilter?.yearTo !== undefined
+      ? { yearTo: resolved.yearFilter.yearTo }
+      : {}),
   }
-
-  return { ...base, countries: [facet.value] }
 }
 
 const RELATED_GENRE_NAMES = [
@@ -240,68 +441,68 @@ const RELATED_COUNTRY_NAMES = [
 ]
 
 export function buildRelatedFacets(
-  facet: MediaFacet,
+  resolved: ResolvedCollectionFacet,
   names: CatalogFacetNames,
 ): RelatedFacetLink[] {
-  if (facet.kind === "genre") {
-    return RELATED_GENRE_NAMES.filter(
-      (name) => name !== facet.value && names.genres.includes(name),
-    ).map((name) => ({
-      label: getGenreTitle(name),
-      facet: { kind: "genre", slug: createGenreFacetSlug(name), value: name },
-    }))
-  }
+  const place = resolved.region?.value ?? resolved.countrySlug ?? null
 
-  if (facet.kind === "country") {
+  if (resolved.country) {
     return RELATED_COUNTRY_NAMES.filter(
-      (name) => name !== facet.value && names.countries.includes(name),
+      (name) => name !== resolved.country && names.countries.includes(name),
     ).map((name) => ({
       label: getCountryLabel(name),
-      facet: { kind: "country", slug: createCountryFacetSlug(name), value: name },
+      slug: buildCollectionFilterSegments({
+        genre: resolved.filters.genre,
+        year: resolved.filters.year,
+        country: createCountryFacetSlug(name),
+      }).join("/"),
     }))
   }
 
-  return [facet.value - 2, facet.value - 1, facet.value + 1, facet.value + 2]
-    .filter((year) => year >= names.yearMin && year <= names.yearMax)
-    .map((year) => ({
-      label: `${year} год`,
-      facet: { kind: "year", slug: String(year), value: year },
+  if (resolved.genreName) {
+    return RELATED_GENRE_NAMES.filter(
+      (name) => name !== resolved.genreName && names.genres.includes(name),
+    ).map((name) => ({
+      label: getGenreTitle(name),
+      slug: buildCollectionFilterSegments({
+        genre: createGenreFacetSlug(name),
+        year: resolved.filters.year,
+        region: resolved.region?.value ?? null,
+      }).join("/"),
     }))
+  }
+
+  const currentYear = resolved.filters.year
+  return YEAR_OPTIONS.filter(
+    (item) => item.value !== "all" && item.value !== currentYear,
+  ).map((item) => ({
+    label: item.label,
+    slug: buildCollectionFilterSegments({
+      year: item.value,
+      region: resolved.region?.value ?? null,
+      country: place && !resolved.region ? resolved.countrySlug : null,
+    }).join("/"),
+  }))
 }
 
 export function buildFacetSeo(
   collection: MediaCollection,
-  facet: MediaFacet,
+  resolved: ResolvedCollectionFacet,
   totalCount: number,
   page = 1,
   sampleTitle?: string,
 ): FacetSeo {
   const typeLabel = TYPE_LABEL_PLURAL[collection.type]
   const typeWord = typeLabel.toLocaleLowerCase("ru")
-  let heading: string
-  let breadcrumbLabel: string
-
-  if (facet.kind === "genre") {
-    const genre = facet.value.toLocaleLowerCase("ru")
-    breadcrumbLabel = getGenreTitle(facet.value)
-    heading =
-      collection.type === "movie"
-        ? `${getGenreTitle(facet.value)} смотреть онлайн`
-        : `${typeLabel} в жанре «${genre}» смотреть онлайн`
-  } else if (facet.kind === "year") {
-    breadcrumbLabel = `${facet.value} год`
-    heading = `${typeLabel} ${facet.value} года смотреть онлайн`
-  } else {
-    breadcrumbLabel = getCountryLabel(facet.value)
-    heading = `${typeLabel} ${getCountryFrom(facet.value)} смотреть онлайн`
-  }
+  const breadcrumbLabel = getFacetBreadcrumbLabel(collection, resolved)
+  const heading = getFacetHeading(collection, resolved)
 
   const countLabel = `${totalCount} ${pluralize(totalCount, ["тайтл", "тайтла", "тайтлов"])}`
   const sample = sampleTitle ? ` В подборке — «${sampleTitle}» и другие тайтлы.` : ""
-  const description = `${heading} — ${countLabel} с высоким рейтингом IMDb и Кинопоиска.${sample} Только качественные ${typeWord} в хорошем качестве на LORDFILM.`
+  const description = `${heading} — ${countLabel} со средним рейтингом LORDFILM.${sample} Только качественные ${typeWord} в хорошем качестве на LORDFILM.`
   const title =
     page > 1 ? `${heading} — страница ${page} — LORDFILM` : `${heading} — LORDFILM`
-  const canonicalPath = `/${collection.slug}/${facet.slug}${page > 1 ? `?p=${page}` : ""}`
+  const canonicalPath = `/${collection.slug}/${resolved.segments.join("/")}${page > 1 ? `?p=${page}` : ""}`
 
   return { heading, description, title, canonicalPath, breadcrumbLabel }
 }

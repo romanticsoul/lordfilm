@@ -15,7 +15,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CollectionIndexRouteImport } from './routes/$collection/index'
-import { Route as CollectionFacetRouteImport } from './routes/$collection/$facet'
+import { Route as CollectionSplatRouteImport } from './routes/$collection/$'
 import { Route as PersonSlugRouteImport } from './routes/person/$slug'
 import { Route as WatchSlugRouteImport } from './routes/watch/$slug'
 import { Route as WatchSlugIndexRouteImport } from './routes/watch/$slug/index'
@@ -51,9 +51,9 @@ const CollectionIndexRoute = CollectionIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CollectionRoute,
 } as any)
-const CollectionFacetRoute = CollectionFacetRouteImport.update({
-  id: '/$facet',
-  path: '/$facet',
+const CollectionSplatRoute = CollectionSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => CollectionRoute,
 } as any)
 const PersonSlugRoute = PersonSlugRouteImport.update({
@@ -83,7 +83,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/$collection/$facet': typeof CollectionFacetRoute
+  '/$collection/$': typeof CollectionSplatRoute
   '/person/$slug': typeof PersonSlugRoute
   '/watch/$slug': typeof WatchSlugRouteWithChildren
   '/$collection/': typeof CollectionIndexRoute
@@ -95,7 +95,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/$collection/$facet': typeof CollectionFacetRoute
+  '/$collection/$': typeof CollectionSplatRoute
   '/person/$slug': typeof PersonSlugRoute
   '/$collection': typeof CollectionIndexRoute
   '/watch/$slug/people': typeof WatchSlugPeopleRoute
@@ -108,7 +108,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/$collection/$facet': typeof CollectionFacetRoute
+  '/$collection/$': typeof CollectionSplatRoute
   '/person/$slug': typeof PersonSlugRoute
   '/watch/$slug': typeof WatchSlugRouteWithChildren
   '/$collection/': typeof CollectionIndexRoute
@@ -123,7 +123,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/search'
     | '/sitemap.xml'
-    | '/$collection/$facet'
+    | '/$collection/$'
     | '/person/$slug'
     | '/watch/$slug'
     | '/$collection/'
@@ -135,7 +135,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/search'
     | '/sitemap.xml'
-    | '/$collection/$facet'
+    | '/$collection/$'
     | '/person/$slug'
     | '/$collection'
     | '/watch/$slug/people'
@@ -147,7 +147,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/search'
     | '/sitemap.xml'
-    | '/$collection/$facet'
+    | '/$collection/$'
     | '/person/$slug'
     | '/watch/$slug'
     | '/$collection/'
@@ -209,11 +209,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionIndexRouteImport
       parentRoute: typeof CollectionRoute
     }
-    '/$collection/$facet': {
-      id: '/$collection/$facet'
-      path: '/$facet'
-      fullPath: '/$collection/$facet'
-      preLoaderRoute: typeof CollectionFacetRouteImport
+    '/$collection/$': {
+      id: '/$collection/$'
+      path: '/$'
+      fullPath: '/$collection/$'
+      preLoaderRoute: typeof CollectionSplatRouteImport
       parentRoute: typeof CollectionRoute
     }
     '/person/$slug': {
@@ -248,12 +248,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface CollectionRouteChildren {
-  CollectionFacetRoute: typeof CollectionFacetRoute
+  CollectionSplatRoute: typeof CollectionSplatRoute
   CollectionIndexRoute: typeof CollectionIndexRoute
 }
 
 const CollectionRouteChildren: CollectionRouteChildren = {
-  CollectionFacetRoute: CollectionFacetRoute,
+  CollectionSplatRoute: CollectionSplatRoute,
   CollectionIndexRoute: CollectionIndexRoute,
 }
 

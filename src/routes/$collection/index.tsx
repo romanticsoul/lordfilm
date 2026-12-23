@@ -1,11 +1,11 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 
 import {
+  buildCollectionFilterSegments,
   buildCollectionMediaParams,
   createCollectionJsonLd,
-  createGenreFacetSlug,
+  facetQueryToSearch,
   getCollectionBySlug,
-  getGenreNameBySlug,
   getMedia,
   mediaSearchToQuery,
   validateMediaSearch,
@@ -21,26 +21,18 @@ export const Route = createFileRoute("/$collection/")({
     const collection = getCollectionBySlug(params.collection)
     if (!collection) throw notFound()
 
-    if (
-      collection.parentSlug === null &&
-      deps.genre !== null &&
-      deps.year === null &&
-      deps.region === null &&
-      deps.sort === "default" &&
-      !deps.q
-    ) {
-      const genreName = getGenreNameBySlug(deps.genre)
-      if (genreName) {
-        throw redirect({
-          to: "/$collection/$facet",
-          params: {
-            collection: collection.slug,
-            facet: createGenreFacetSlug(genreName),
-          },
-          search: deps.page > 1 ? { p: deps.page } : {},
-          statusCode: 301,
-        })
-      }
+    const filterSegments = buildCollectionFilterSegments({
+      genre: deps.genre,
+      year: deps.year,
+      region: deps.region,
+    })
+    if (filterSegments.length > 0) {
+      throw redirect({
+        to: "/$collection/$",
+        params: { collection: collection.slug, _splat: filterSegments.join("/") },
+        search: facetQueryToSearch({ sort: deps.sort, page: deps.page }),
+        statusCode: 301,
+      })
     }
 
     const response = await getMedia(buildCollectionMediaParams(collection, deps))
