@@ -36,8 +36,8 @@ export const STATUS_LABEL: Record<MediaStatus, string> = {
 }
 
 export const QUALITY_FILTERS = {
-  ratingImdbFrom: 7,
-  ratingImdbTo: 10,
+  ratingAverageFrom: 7,
+  ratingAverageTo: 10,
   votesKpFrom: 1000,
 } as const
 
