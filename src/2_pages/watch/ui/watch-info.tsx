@@ -59,11 +59,6 @@ export function WatchInfo({ media }: WatchInfoProps) {
       typeof fact.value === "string" && fact.value.length > 0,
   )
   const hasImdb = Boolean(media.ratingImdb)
-  const kpVotesLabel = media.votes > 0 ? `${formatVotes(media.votes)} оценок` : undefined
-  const imdbVotesLabel =
-    media.votesImdb && media.votesImdb > 0
-      ? `${formatVotes(media.votesImdb)} оценок`
-      : undefined
 
   return (
     <div className="container grid gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
@@ -129,62 +124,64 @@ export function WatchInfo({ media }: WatchInfoProps) {
             <CardTitle className="font-display text-base font-bold">Детали</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col">
-            {visibleFacts.map((fact, index) => (
+            {visibleFacts.map((fact) => (
               <div key={fact.label} className="flex flex-col">
                 <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
                   <span className="text-muted-foreground">{fact.label}</span>
                   <span className="text-right font-medium">{fact.value}</span>
                 </div>
-                {index < visibleFacts.length - 1 ? <Separator /> : null}
+                <Separator />
               </div>
             ))}
-          </CardContent>
 
-          <div className="-mt-6 -mb-6 flex flex-col gap-3 rounded-none border-t bg-muted/40 px-6 py-4">
-            <span className="text-sm text-muted-foreground">Рейтинг</span>
-
-            <div className={cn("grid", hasImdb && "grid-cols-2")}>
-              <div className={cn("flex min-w-0 flex-col gap-1.5", hasImdb && "pr-4")}>
-                <span className="flex items-center gap-1.5 text-sm font-medium">
-                  <IconStarFilled
-                    className={cn(
-                      "size-3.5 shrink-0",
-                      getRatingStarClass(media.ratingKp),
-                    )}
-                  />
-                  Кинопоиск
-                </span>
-                <span className="font-display text-2xl leading-none font-black tracking-tight tabular-nums">
+            <div
+              className={cn(
+                "flex items-center gap-2.5 py-2.5 text-xs whitespace-nowrap",
+                hasImdb && "justify-between",
+              )}
+            >
+              <span className="flex items-center gap-1.5">
+                <IconStarFilled
+                  className={cn("size-3 shrink-0", getRatingStarClass(media.ratingKp))}
+                />
+                <span className="text-muted-foreground">Кинопоиск</span>
+                <span className="text-sm font-semibold tabular-nums">
                   {media.ratingKp.toFixed(1)}
                 </span>
-                {kpVotesLabel ? (
-                  <span className="text-xs text-muted-foreground">{kpVotesLabel}</span>
+                {media.votes > 0 ? (
+                  <span
+                    className="text-muted-foreground"
+                    title={`${formatVotes(media.votes)} оценок`}
+                  >
+                    {formatVotes(media.votes)}
+                  </span>
                 ) : null}
-              </div>
+              </span>
 
               {media.ratingImdb ? (
-                <div className="flex min-w-0 flex-col gap-1.5 border-l border-border pl-4">
-                  <span className="flex items-center gap-1.5 text-sm font-medium">
-                    <IconStarFilled
-                      className={cn(
-                        "size-3.5 shrink-0",
-                        getRatingStarClass(media.ratingImdb),
-                      )}
-                    />
-                    IMDb
-                  </span>
-                  <span className="font-display text-2xl leading-none font-black tracking-tight tabular-nums">
+                <span className="flex items-center gap-1.5">
+                  <IconStarFilled
+                    className={cn(
+                      "size-3 shrink-0",
+                      getRatingStarClass(media.ratingImdb),
+                    )}
+                  />
+                  <span className="text-muted-foreground">IMDb</span>
+                  <span className="text-sm font-semibold tabular-nums">
                     {media.ratingImdb.toFixed(1)}
                   </span>
-                  {imdbVotesLabel ? (
-                    <span className="text-xs text-muted-foreground">
-                      {imdbVotesLabel}
+                  {media.votesImdb && media.votesImdb > 0 ? (
+                    <span
+                      className="text-muted-foreground"
+                      title={`${formatVotes(media.votesImdb)} оценок`}
+                    >
+                      {formatVotes(media.votesImdb)}
                     </span>
                   ) : null}
-                </div>
+                </span>
               ) : null}
             </div>
-          </div>
+          </CardContent>
         </Card>
       </aside>
     </div>
