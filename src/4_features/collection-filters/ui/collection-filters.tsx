@@ -6,6 +6,7 @@ import {
   GENRE_OPTIONS,
   type MediaQueryParams,
   queryToMediaSearch,
+  REGION_OPTIONS,
   SORT_OPTIONS,
   YEAR_OPTIONS,
 } from "@entities/media"
@@ -28,18 +29,29 @@ const SORT_ITEMS = SORT_OPTIONS.map(({ value, label }) => ({ value, label }))
 
 const YEAR_ITEMS = YEAR_OPTIONS.map(({ value, label }) => ({ value, label }))
 
+const REGION_ITEMS = [
+  { value: "all", label: "Все регионы" },
+  ...REGION_OPTIONS.map(({ value, label }) => ({ value, label })),
+]
+
 type CollectionFiltersProps = {
   query: MediaQueryParams
+  showRegion?: boolean
   className?: string
 }
 
-export function CollectionFilters({ query, className }: CollectionFiltersProps) {
+export function CollectionFilters({
+  query,
+  showRegion = true,
+  className,
+}: CollectionFiltersProps) {
   const navigate = useNavigate()
   const [isPending, startTransition] = useTransition()
 
   const hasActiveFilters =
     query.genre !== null ||
     (query.year !== null && query.year !== "all") ||
+    query.region !== null ||
     query.sort !== "default"
 
   function updateQuery(overrides: Partial<MediaQueryParams>) {
@@ -116,6 +128,37 @@ export function CollectionFilters({ query, className }: CollectionFiltersProps) 
         </SelectContent>
       </Select>
 
+      {showRegion ? (
+        <Select
+          items={REGION_ITEMS}
+          value={query.region ?? "all"}
+          onValueChange={(value) => {
+            if (typeof value !== "string") return
+            const region =
+              value === "all"
+                ? null
+                : (REGION_OPTIONS.find((option) => option.value === value)?.value ?? null)
+            updateQuery({ region })
+          }}
+        >
+          <SelectTrigger
+            aria-label="Фильтр по региону"
+            className="w-full sm:w-auto sm:min-w-56"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {REGION_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      ) : null}
+
       <Select
         items={SORT_ITEMS}
         value={query.sort}
@@ -150,7 +193,14 @@ export function CollectionFilters({ query, className }: CollectionFiltersProps) 
           variant="ghost"
           size="sm"
           disabled={!hasActiveFilters || isPending}
-          onClick={() => updateQuery({ genre: null, year: null, sort: "default" })}
+          onClick={() =>
+            updateQuery({
+              genre: null,
+              year: null,
+              region: null,
+              sort: "default",
+            })
+          }
         >
           <IconX data-icon="inline-start" />
           Сбросить
@@ -171,6 +221,7 @@ export function CollectionFiltersSkeleton({ className }: { className?: string })
     >
       <Skeleton className="h-9 w-full sm:w-40" />
       <Skeleton className="h-9 w-full sm:w-40" />
+      <Skeleton className="h-9 w-full sm:w-56" />
       <Skeleton className="h-9 w-full sm:w-44" />
     </div>
   )

@@ -15,6 +15,7 @@ export function SearchResults({ query, response }: SearchResultsProps) {
     query.q !== "" ||
     query.genre !== null ||
     (query.year !== null && query.year !== "all") ||
+    query.region !== null ||
     query.sort !== "default"
 
   const title = query.q ? `Результаты по запросу «${query.q}»` : "Наша коллекция"

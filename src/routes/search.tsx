@@ -23,6 +23,7 @@ export const Route = createFileRoute("/search")({
       deps.q !== "" ||
       deps.genre !== null ||
       deps.year !== null ||
+      deps.region !== null ||
       deps.sort !== "default" ||
       deps.page > 1
     return { response, query: deps, noindex }

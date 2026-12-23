@@ -25,6 +25,7 @@ export const Route = createFileRoute("/$collection/")({
       collection.parentSlug === null &&
       deps.genre !== null &&
       deps.year === null &&
+      deps.region === null &&
       deps.sort === "default" &&
       !deps.q
     ) {
@@ -46,6 +47,7 @@ export const Route = createFileRoute("/$collection/")({
     const noindex =
       deps.genre !== null ||
       deps.year !== null ||
+      deps.region !== null ||
       deps.sort !== "default" ||
       deps.q !== ""
 

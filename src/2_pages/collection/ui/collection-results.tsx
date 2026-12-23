@@ -24,6 +24,7 @@ export function CollectionResults({
   const hasActiveFilters =
     query.genre !== null ||
     (query.year !== null && query.year !== "all") ||
+    query.region !== null ||
     query.sort !== "default"
 
   return (
@@ -47,7 +48,7 @@ export function CollectionResults({
         emptyTitle="В подборке пока пусто"
         emptyDescription={
           hasActiveFilters
-            ? "Попробуйте изменить фильтры — возможно, подходящий тайтл ждёт вас в другом жанре или году."
+            ? "Попробуйте изменить фильтры — возможно, подходящий тайтл ждёт вас в другом жанре, году или регионе."
             : "Здесь скоро появятся новые тайтлы."
         }
         emptyAction={

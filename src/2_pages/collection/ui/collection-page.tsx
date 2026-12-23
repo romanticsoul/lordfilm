@@ -94,7 +94,12 @@ export function CollectionPage({
           collection={collection}
           activeSlug={facet ? null : collection.slug}
         />
-        {facet ? null : <CollectionFilters query={query} />}
+        {facet ? null : (
+          <CollectionFilters
+            query={query}
+            showRegion={!collection.filters.countries?.length}
+          />
+        )}
       </div>
 
       <CollectionResults collection={collection} query={query} response={response} />

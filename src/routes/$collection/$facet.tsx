@@ -106,6 +106,7 @@ function FacetRoute() {
     q: "",
     genre: null,
     year: null,
+    region: null,
     sort: "default",
     page: response.page,
   }

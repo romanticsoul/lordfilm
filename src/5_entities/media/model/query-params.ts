@@ -3,6 +3,7 @@ import type { GetMediaParams, MediaSort } from "./types"
 
 import { createGenreSlug } from "../lib/slug"
 import { MEDIA_PAGE_SIZE, QUALITY_FILTERS, SORT_OPTIONS, YEAR_OPTIONS } from "./constants"
+import { getRegionBySlug, isMediaRegionSlug, type MediaRegionSlug } from "./regions"
 
 const GENRES = [
   "боевик",
@@ -35,6 +36,7 @@ export type MediaQueryParams = {
   q: string
   genre: string | null
   year: string | null
+  region: MediaRegionSlug | null
   sort: MediaSort
   page: number
 }
@@ -43,6 +45,7 @@ export type MediaSearch = {
   q?: string
   g?: string
   y?: string
+  r?: MediaRegionSlug
   s?: MediaSort
   p?: number
 }
@@ -87,6 +90,9 @@ export function validateMediaSearch(search: Record<string, unknown>): MediaSearc
   const year = getString(search.y)
   if (year && YEAR_VALUES.has(year)) result.y = year
 
+  const region = getString(search.r)
+  if (region && isMediaRegionSlug(region)) result.r = region
+
   const sortValue = getString(search.s)
   const sort = SORT_OPTIONS.find((option) => option.value === sortValue)?.value
   if (sort) result.s = sort
@@ -102,6 +108,7 @@ export function mediaSearchToQuery(search: MediaSearch = {}): MediaQueryParams {
     q: search.q ?? "",
     genre: search.g ?? null,
     year: search.y ?? null,
+    region: isMediaRegionSlug(search.r) ? search.r : null,
     sort: search.s ?? "default",
     page: search.p ?? 1,
   }
@@ -113,6 +120,7 @@ export function queryToMediaSearch(query: MediaQueryParams): MediaSearch {
   if (query.q) search.q = query.q
   if (query.genre) search.g = query.genre
   if (query.year && query.year !== "all") search.y = query.year
+  if (query.region) search.r = query.region
   if (query.sort !== "default") search.s = query.sort
   if (query.page > 1) search.p = query.page
 
@@ -135,6 +143,49 @@ function getYearRange(slug: string | null) {
   return { yearFrom: from, yearTo: to }
 }
 
+function resolveRegionCountryFilters(
+  collection: MediaCollection,
+  regionSlug: MediaRegionSlug | null,
+): Pick<GetMediaParams, "countries" | "excludeCountries"> {
+  const baseCountries = collection.filters.countries ?? []
+  const baseExclude = collection.filters.excludeCountries ?? []
+  const region = getRegionBySlug(regionSlug)
+
+  if (!region) {
+    return {
+      countries: baseCountries.length ? [...baseCountries] : undefined,
+      excludeCountries: baseExclude.length ? [...baseExclude] : undefined,
+    }
+  }
+
+  const regionCountries = [...region.countries]
+  if (baseCountries.length > 0) {
+    const allowed = regionCountries.filter((country) => baseCountries.includes(country))
+    if (allowed.length === 0) {
+      return {
+        countries: [...baseCountries],
+        excludeCountries: [...new Set([...baseExclude, ...baseCountries])],
+      }
+    }
+    return {
+      countries: allowed,
+      excludeCountries: baseExclude.length ? [...baseExclude] : undefined,
+    }
+  }
+
+  const allowed = regionCountries.filter((country) => !baseExclude.includes(country))
+  if (allowed.length === 0) {
+    return {
+      countries: regionCountries,
+      excludeCountries: [...new Set([...baseExclude, ...regionCountries])],
+    }
+  }
+  return {
+    countries: allowed,
+    excludeCountries: baseExclude.length ? [...baseExclude] : undefined,
+  }
+}
+
 export function buildCollectionMediaParams(
   collection: MediaCollection,
   query: MediaQueryParams,
@@ -142,6 +193,7 @@ export function buildCollectionMediaParams(
   const genreName = getGenreNameBySlug(query.genre)
   const baseGenres = collection.filters.genres
   const selectedGenres = genreName ? [genreName] : []
+  const countryFilters = resolveRegionCountryFilters(collection, query.region)
 
   return {
     ...QUALITY_FILTERS,
@@ -150,8 +202,7 @@ export function buildCollectionMediaParams(
     requiredGenres: baseGenres?.length ? baseGenres : undefined,
     genres: selectedGenres.length ? selectedGenres : undefined,
     excludeGenres: collection.filters.excludeGenres,
-    countries: collection.filters.countries,
-    excludeCountries: collection.filters.excludeCountries,
+    ...countryFilters,
     studios: collection.filters.studios,
     isSeries: collection.filters.isSeries,
     ...getYearRange(query.year),
@@ -163,10 +214,12 @@ export function buildCollectionMediaParams(
 
 export function buildSearchMediaParams(query: MediaQueryParams): GetMediaParams {
   const genreName = getGenreNameBySlug(query.genre)
+  const region = getRegionBySlug(query.region)
 
   return {
     query: query.q || undefined,
     genres: genreName ? [genreName] : undefined,
+    countries: region ? [...region.countries] : undefined,
     ...getYearRange(query.year),
     sort: query.sort,
     page: query.page,

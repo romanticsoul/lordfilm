@@ -86,6 +86,13 @@ export {
   createSearchJsonLd,
 } from "./lib/media-json-ld"
 export { createGenreSlug, createMediaSlug, parseMediaId } from "./lib/slug"
+export {
+  getRegionBySlug,
+  isMediaRegionSlug,
+  type MediaRegion,
+  type MediaRegionSlug,
+  REGION_OPTIONS,
+} from "./model/regions"
 
 /**
  * UI
