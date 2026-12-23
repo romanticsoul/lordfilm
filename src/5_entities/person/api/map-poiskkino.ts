@@ -106,7 +106,7 @@ export function mapPersonMovie(doc: PoiskkinoPersonMovie): PersonFilmographyItem
     title: doc.name,
     year: doc.year,
     type: mapMediaType(doc.type),
-    ratingKp: doc.rating.kp,
+    ratingAverage: doc.rating.average,
     votes: doc.votes.kp,
     poster: doc.poster.url,
     genres: doc.genres?.map((genre) => genre.name) ?? [],

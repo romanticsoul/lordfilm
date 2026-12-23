@@ -31,8 +31,11 @@ export type Media = {
   endYear?: number
   ratingKp: number
   ratingImdb?: number
+  ratingTmdb?: number
+  ratingAverage: number
   votes: number
   votesImdb?: number
+  votesTmdb?: number
   ageRating: number
   durationMinutes?: number
   seasons?: number
@@ -65,6 +68,8 @@ export type GetMediaParams = {
   ratingKpTo?: number
   ratingImdbFrom?: number
   ratingImdbTo?: number
+  ratingAverageFrom?: number
+  ratingAverageTo?: number
   votesKpFrom?: number
   votesKpTo?: number
   studios?: string[]
@@ -87,7 +92,7 @@ export type MediaResponse = {
 
 export type MediaSuggestion = Pick<
   Media,
-  "id" | "slug" | "title" | "year" | "type" | "poster" | "ratingKp"
+  "id" | "slug" | "title" | "year" | "type" | "poster" | "ratingAverage"
 >
 
 export type MediaPlayer = {

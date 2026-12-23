@@ -92,8 +92,8 @@ export const featuredMoviesServerFn = createServerFn({ method: "GET" })
     const query = buildMovieListQuery({
       types: ["movie", "tv-series"],
       excludeGenres: [...NON_FICTION_EXCLUDED_GENRES],
-      ratingKpFrom: 6,
-      ratingKpTo: 10,
+      ratingAverageFrom: 6,
+      ratingAverageTo: 10,
       votesKpFrom: 10000,
       yearFrom: currentYear - 2,
       yearTo: currentYear,

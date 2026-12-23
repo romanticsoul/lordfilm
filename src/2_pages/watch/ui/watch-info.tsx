@@ -5,7 +5,6 @@ import {
   formatDuration,
   formatEpisodes,
   formatSeasons,
-  formatVotes,
   getRatingStarClass,
   type Media,
   type MediaType,
@@ -134,42 +133,17 @@ export function WatchInfo({ media }: WatchInfoProps) {
             ))}
 
             <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
-              <span className="text-muted-foreground">Кинопоиск</span>
+              <span className="text-muted-foreground">Средний рейтинг</span>
               <span className="flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums">
                 <IconStarFilled
-                  className={cn("size-3.5 shrink-0", getRatingStarClass(media.ratingKp))}
+                  className={cn(
+                    "size-3.5 shrink-0",
+                    getRatingStarClass(media.ratingAverage),
+                  )}
                 />
-                {media.ratingKp.toFixed(1)}
-                {media.votes > 0 ? (
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {formatVotes(media.votes)} оценок
-                  </span>
-                ) : null}
+                {media.ratingAverage.toFixed(1)}
               </span>
             </div>
-
-            {media.ratingImdb ? (
-              <>
-                <Separator />
-                <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
-                  <span className="text-muted-foreground">IMDb</span>
-                  <span className="flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums">
-                    <IconStarFilled
-                      className={cn(
-                        "size-3.5 shrink-0",
-                        getRatingStarClass(media.ratingImdb),
-                      )}
-                    />
-                    {media.ratingImdb.toFixed(1)}
-                    {media.votesImdb && media.votesImdb > 0 ? (
-                      <span className="text-xs font-normal text-muted-foreground">
-                        {formatVotes(media.votesImdb)} оценок
-                      </span>
-                    ) : null}
-                  </span>
-                </div>
-              </>
-            ) : null}
           </CardContent>
         </Card>
       </aside>

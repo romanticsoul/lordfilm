@@ -103,7 +103,7 @@ export function WatchPeoplePage({ media }: WatchPeoplePageProps) {
                   {creditsCount}{" "}
                   {pluralize(creditsCount, ["участник", "участника", "участников"])}
                 </Badge>
-                <MediaRatingBadge rating={media.ratingKp} />
+                <MediaRatingBadge rating={media.ratingAverage} />
                 <MediaAgeBadge age={media.ageRating} />
               </div>
 

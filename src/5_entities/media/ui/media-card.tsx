@@ -25,7 +25,7 @@ export type MediaCardItem = {
   title: string
   year: number
   type: MediaType
-  ratingKp: number
+  ratingAverage: number
   poster: string
   genres: string[]
   ageRating?: number | null
@@ -79,7 +79,7 @@ export function MediaCard({
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/0 to-black/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
           <MediaRatingBadge
-            rating={item.ratingKp}
+            rating={item.ratingAverage}
             className="absolute top-2.5 left-2.5 z-10"
           />
 

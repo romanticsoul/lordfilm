@@ -41,7 +41,7 @@ export type PersonFilmographyItem = {
   year: number
   endYear?: number
   type: PersonMediaType
-  ratingKp: number
+  ratingAverage: number
   votes: number
   ageRating?: number
   poster: string

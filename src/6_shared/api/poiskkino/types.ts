@@ -23,6 +23,7 @@ export type PoiskkinoRating = {
   kp: number
   imdb: number | null
   tmdb: number | null
+  average: number
 }
 
 export type PoiskkinoVotes = {

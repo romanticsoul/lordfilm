@@ -39,7 +39,7 @@ const MEDIA_STATUSES: readonly MediaStatus[] = [
 
 const SORT_TO_POISKKINO: Record<NonNullable<GetMediaParams["sort"]>, string> = {
   default: "-votes.kp",
-  rating: "-rating.kp",
+  rating: "-rating.average",
   year: "-year",
 }
 
@@ -135,6 +135,10 @@ export function normalizeGetMediaParams(params: GetMediaParams): GetMediaParams 
   if (ratingImdbFrom !== undefined) result.ratingImdbFrom = ratingImdbFrom
   const ratingImdbTo = normalizeRating(params.ratingImdbTo)
   if (ratingImdbTo !== undefined) result.ratingImdbTo = ratingImdbTo
+  const ratingAverageFrom = normalizeRating(params.ratingAverageFrom)
+  if (ratingAverageFrom !== undefined) result.ratingAverageFrom = ratingAverageFrom
+  const ratingAverageTo = normalizeRating(params.ratingAverageTo)
+  if (ratingAverageTo !== undefined) result.ratingAverageTo = ratingAverageTo
   const votesKpFrom = normalizeVotes(params.votesKpFrom)
   if (votesKpFrom !== undefined) result.votesKpFrom = votesKpFrom
   const votesKpTo = normalizeVotes(params.votesKpTo)
@@ -194,6 +198,12 @@ export function buildMovieListQuery(params: GetMediaParams): PoiskkinoQueryParam
   const ratingImdb = formatRange(normalized.ratingImdbFrom, normalized.ratingImdbTo)
   if (ratingImdb !== undefined) query["rating.imdb"] = ratingImdb
 
+  const ratingAverage = formatRange(
+    normalized.ratingAverageFrom,
+    normalized.ratingAverageTo,
+  )
+  if (ratingAverage !== undefined) query["rating.average"] = ratingAverage
+
   const votesKp = formatRange(normalized.votesKpFrom, normalized.votesKpTo)
   if (votesKp !== undefined) query["votes.kp"] = votesKp
 
@@ -214,7 +224,9 @@ function applyCommonFields(media: Media, doc: PoiskkinoMovieSummary): void {
   const originalTitle = normalizeText(doc.alternativeName) ?? normalizeText(doc.enName)
   if (originalTitle) media.originalTitle = originalTitle
   if (doc.rating.imdb !== null) media.ratingImdb = doc.rating.imdb
+  if (doc.rating.tmdb !== null) media.ratingTmdb = doc.rating.tmdb
   if (doc.votes.imdb > 0) media.votesImdb = doc.votes.imdb
+  if (doc.votes.tmdb > 0) media.votesTmdb = doc.votes.tmdb
   if (doc.endYear !== null) media.endYear = doc.endYear
   if (doc.movieLength !== null) media.durationMinutes = doc.movieLength
   if (doc.seasonsCount !== null) media.seasons = doc.seasonsCount
@@ -241,6 +253,7 @@ export function mapMediaSummary(doc: PoiskkinoMovieSummary): Media {
     status: mapMediaStatus(doc.status),
     year: doc.year,
     ratingKp: doc.rating.kp,
+    ratingAverage: doc.rating.average,
     votes: doc.votes.kp,
     ageRating: doc.ageRating ?? 0,
     genres: mapGenreNames(doc.genres),
@@ -373,6 +386,6 @@ export function mapMediaSuggestion(doc: PoiskkinoMovieSummary): MediaSuggestion 
     year: doc.year,
     type: mapMediaType(doc.type),
     poster: doc.poster.url,
-    ratingKp: doc.rating.kp,
+    ratingAverage: doc.rating.average,
   }
 }

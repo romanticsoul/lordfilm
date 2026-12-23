@@ -140,7 +140,7 @@ function HeroSlide({ media, priority }: { media: Media; priority: boolean }) {
               <IconTrendingUp />№ {media.top10} в топе
             </Badge>
           ) : null}
-          <MediaRatingBadge rating={media.ratingKp} />
+          <MediaRatingBadge rating={media.ratingAverage} />
           <MediaAgeBadge age={media.ageRating} />
           <span className="text-sm font-medium text-white/75">
             {[

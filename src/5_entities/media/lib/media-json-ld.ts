@@ -87,10 +87,10 @@ export function createMediaJsonLd(media: Media) {
       : {}),
     aggregateRating: {
       "@type": "AggregateRating",
-      ratingValue: media.ratingKp,
+      ratingValue: media.ratingAverage,
       bestRating: 10,
       worstRating: 1,
-      ratingCount: media.votes,
+      ratingCount: media.votes + (media.votesImdb ?? 0) + (media.votesTmdb ?? 0),
     },
     breadcrumb: { "@id": `${url}#breadcrumb` },
   }

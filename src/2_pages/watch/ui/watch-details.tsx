@@ -121,7 +121,7 @@ export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
                   № {media.top250} в топ-250
                 </Badge>
               ) : null}
-              <MediaRatingBadge rating={media.ratingKp} />
+              <MediaRatingBadge rating={media.ratingAverage} />
               <MediaAgeBadge age={media.ageRating} />
             </div>
 
