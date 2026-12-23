@@ -1,10 +1,8 @@
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
+import { createFileRoute, notFound } from "@tanstack/react-router"
 
 import {
-  buildCollectionFilterSegments,
   buildCollectionMediaParams,
   createCollectionJsonLd,
-  facetQueryToSearch,
   getCollectionBySlug,
   getMedia,
   mediaSearchToQuery,
@@ -20,20 +18,6 @@ export const Route = createFileRoute("/$collection/")({
   loader: async ({ params, deps }) => {
     const collection = getCollectionBySlug(params.collection)
     if (!collection) throw notFound()
-
-    const filterSegments = buildCollectionFilterSegments({
-      genre: deps.genre,
-      year: deps.year,
-      region: deps.region,
-    })
-    if (filterSegments.length > 0) {
-      throw redirect({
-        to: "/$collection/$",
-        params: { collection: collection.slug, _splat: filterSegments.join("/") },
-        search: facetQueryToSearch({ sort: deps.sort, page: deps.page }),
-        statusCode: 301,
-      })
-    }
 
     const response = await getMedia(buildCollectionMediaParams(collection, deps))
     const noindex =
