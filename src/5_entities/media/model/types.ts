@@ -32,6 +32,7 @@ export type Media = {
   ratingKp: number
   ratingImdb?: number
   votes: number
+  votesImdb?: number
   ageRating: number
   durationMinutes?: number
   seasons?: number

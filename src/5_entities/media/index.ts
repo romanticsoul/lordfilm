@@ -100,7 +100,7 @@ export {
 export { MediaCarousel } from "./ui/media-carousel"
 export { MediaGrid } from "./ui/media-grid"
 export { MediaPoster, MediaPosterSkeleton } from "./ui/media-poster"
-export { MediaRatingBadge } from "./ui/media-rating-badge"
+export { getRatingStarClass, MediaRatingBadge } from "./ui/media-rating-badge"
 export {
   MediaCardSkeleton,
   MediaCarouselSkeleton,

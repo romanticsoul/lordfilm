@@ -214,6 +214,7 @@ function applyCommonFields(media: Media, doc: PoiskkinoMovieSummary): void {
   const originalTitle = normalizeText(doc.alternativeName) ?? normalizeText(doc.enName)
   if (originalTitle) media.originalTitle = originalTitle
   if (doc.rating.imdb !== null) media.ratingImdb = doc.rating.imdb
+  if (doc.votes.imdb > 0) media.votesImdb = doc.votes.imdb
   if (doc.endYear !== null) media.endYear = doc.endYear
   if (doc.movieLength !== null) media.durationMinutes = doc.movieLength
   if (doc.seasonsCount !== null) media.seasons = doc.seasonsCount
