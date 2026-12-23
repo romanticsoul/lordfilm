@@ -34,6 +34,7 @@ export {
   buildCollectionFilterSegments,
   buildCollectionMediaParams,
   buildSearchMediaParams,
+  createMediaQueryParams,
   facetQueryToSearch,
   facetSearchToQuery,
   GENRE_OPTIONS,

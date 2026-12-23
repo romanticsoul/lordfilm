@@ -132,14 +132,28 @@ export function facetQueryToSearch(query: FacetQueryParams): FacetSearch {
 }
 
 export function mediaSearchToQuery(search: MediaSearch = {}): MediaQueryParams {
-  return {
+  return createMediaQueryParams({
     q: search.q ?? "",
     genre: search.g ?? null,
     year: search.y ?? null,
     region: isMediaRegionSlug(search.r) ? search.r : null,
-    country: null,
     sort: search.s ?? "default",
     page: search.p ?? 1,
+  })
+}
+
+export function createMediaQueryParams(
+  overrides: Partial<MediaQueryParams> = {},
+): MediaQueryParams {
+  return {
+    q: "",
+    genre: null,
+    year: null,
+    region: null,
+    country: null,
+    sort: "default",
+    page: 1,
+    ...overrides,
   }
 }
 
@@ -217,26 +231,21 @@ export function resolveRegionCountryFilters(
 
 export function buildCollectionMediaParams(
   collection: MediaCollection,
-  query: MediaQueryParams,
+  query: { sort?: MediaSort; page?: number } = {},
 ): GetMediaParams {
-  const genreName = getGenreNameBySlug(query.genre)
-  const baseGenres = collection.filters.genres
-  const selectedGenres = genreName ? [genreName] : []
-  const countryFilters = resolveRegionCountryFilters(collection, query.region)
-
   return {
     ...QUALITY_FILTERS,
     types: collection.filters.types,
-    // Базовый жанр подборки — обязательный, выбранный пользователем — любой из списка.
-    requiredGenres: baseGenres?.length ? baseGenres : undefined,
-    genres: selectedGenres.length ? selectedGenres : undefined,
+    requiredGenres: collection.filters.genres?.length
+      ? [...collection.filters.genres]
+      : undefined,
     excludeGenres: collection.filters.excludeGenres,
-    ...countryFilters,
+    countries: collection.filters.countries,
+    excludeCountries: collection.filters.excludeCountries,
     studios: collection.filters.studios,
     isSeries: collection.filters.isSeries,
-    ...getYearRange(query.year),
-    sort: query.sort,
-    page: query.page,
+    sort: query.sort ?? "default",
+    page: query.page ?? 1,
     limit: MEDIA_PAGE_SIZE,
   }
 }

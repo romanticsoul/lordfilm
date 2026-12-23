@@ -3,29 +3,25 @@ import { createFileRoute, notFound } from "@tanstack/react-router"
 import {
   buildCollectionMediaParams,
   createCollectionJsonLd,
+  createMediaQueryParams,
+  facetSearchToQuery,
   getCollectionBySlug,
   getMedia,
-  mediaSearchToQuery,
-  validateMediaSearch,
+  validateFacetSearch,
 } from "@entities/media"
 import { CollectionPage, CollectionPageSkeleton } from "@pages/collection"
 import { SITE_URL } from "@shared/config/site"
 import { buildSeoHead } from "@shared/lib/seo-head"
 
 export const Route = createFileRoute("/$collection/")({
-  validateSearch: validateMediaSearch,
-  loaderDeps: ({ search }) => mediaSearchToQuery(search),
+  validateSearch: validateFacetSearch,
+  loaderDeps: ({ search }) => facetSearchToQuery(search),
   loader: async ({ params, deps }) => {
     const collection = getCollectionBySlug(params.collection)
     if (!collection) throw notFound()
 
     const response = await getMedia(buildCollectionMediaParams(collection, deps))
-    const noindex =
-      deps.genre !== null ||
-      deps.year !== null ||
-      deps.region !== null ||
-      deps.sort !== "default" ||
-      deps.q !== ""
+    const noindex = deps.sort !== "default"
 
     return { collection, response, noindex }
   },
@@ -76,8 +72,12 @@ export const Route = createFileRoute("/$collection/")({
 
 function CollectionRoute() {
   const search = Route.useSearch()
-  const query = mediaSearchToQuery(search)
+  const listQuery = facetSearchToQuery(search)
   const { collection, response } = Route.useLoaderData()
+  const query = createMediaQueryParams({
+    sort: listQuery.sort,
+    page: response.page,
+  })
 
   return <CollectionPage collection={collection} query={query} response={response} />
 }

@@ -34,9 +34,8 @@ export function GenreStrip() {
         {POPULAR_GENRE_OPTIONS.map((genre) => (
           <Link
             key={genre.value}
-            to="/$collection"
-            params={{ collection: "movies" }}
-            search={{ g: genre.value }}
+            to="/$collection/$"
+            params={{ collection: "movies", _splat: genre.value }}
             className={buttonLinkClass({ size: "sm", variant: "outline" })}
           >
             {genre.label}
