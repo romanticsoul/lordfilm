@@ -31,11 +31,12 @@ type WatchInfoProps = {
 export function WatchInfo({ media }: WatchInfoProps) {
   const facts: Array<{ label: string; value: string | undefined }> = [
     {
-      label: "Год",
-      value: media.endYear ? `${media.year} – ${media.endYear}` : String(media.year),
+      label: "Годы",
+      value:
+        media.endYear && media.endYear !== media.year
+          ? `${media.year} – ${media.endYear}`
+          : undefined,
     },
-    { label: "Страна", value: media.countries.join(", ") },
-    { label: "Жанры", value: media.genres.join(", ") },
     { label: "Режиссёр", value: media.director },
     { label: "Студия", value: media.studio },
     {

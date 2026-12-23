@@ -32,18 +32,6 @@ export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
   const metaLinkClass =
     "underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:text-white focus-visible:underline focus-visible:outline-none"
   const metaItems: Array<{ key: string; node: ReactNode }> = [
-    {
-      key: "year",
-      node: (
-        <Link
-          to="/$collection/$facet"
-          params={{ collection: collectionSlug, facet: String(media.year) }}
-          className={metaLinkClass}
-        >
-          {media.year}
-        </Link>
-      ),
-    },
     ...media.countries.map((country) => ({
       key: `country-${country}`,
       node: (
