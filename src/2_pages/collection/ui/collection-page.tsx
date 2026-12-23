@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router"
 
 import {
   buildCollectionFilterSegments,
+  type CollectionBreadcrumb,
   facetQueryToSearch,
   getCollectionBySlug,
   type MediaCollection,
@@ -19,7 +20,7 @@ import { CollectionResults } from "./collection-results"
 export type CollectionFacetView = {
   heading: string
   description: string
-  breadcrumbLabel: string
+  breadcrumbs?: CollectionBreadcrumb[]
   related?: Array<{ label: string; slug: string }>
   showFilters?: boolean
   genreLabel?: string
@@ -43,27 +44,37 @@ export function CollectionPage({
   const parentCollection = collection.parentSlug
     ? getCollectionBySlug(collection.parentSlug)
     : null
-  const breadcrumbs: PageBreadcrumbItem[] = facet
-    ? [
-        { label: "Главная", link: <Link to="/" /> },
-        {
-          label: collection.chipTitle,
-          link: <Link to="/$collection" params={{ collection: collection.slug }} />,
-        },
-        { label: facet.breadcrumbLabel },
-      ]
-    : [
-        { label: "Главная", link: <Link to="/" /> },
-        parentCollection
-          ? {
-              label: parentCollection.chipTitle,
-              link: (
-                <Link to="/$collection" params={{ collection: parentCollection.slug }} />
-              ),
-            }
-          : null,
-        { label: collection.chipTitle },
-      ].filter((item): item is PageBreadcrumbItem => item !== null)
+  const breadcrumbs: PageBreadcrumbItem[] = [
+    { label: "Главная", link: <Link to="/" /> },
+    ...(facet?.breadcrumbs
+      ? facet.breadcrumbs.map((item) => ({
+          label: item.label,
+          link: item.collectionSlug ? (
+            <Link to="/$collection" params={{ collection: item.collectionSlug }} />
+          ) : item.facetSlug ? (
+            <Link
+              to="/$collection/$"
+              params={{ collection: collection.slug, _splat: item.facetSlug }}
+            />
+          ) : undefined,
+        }))
+      : [
+          ...(parentCollection
+            ? [
+                {
+                  label: parentCollection.chipTitle,
+                  link: (
+                    <Link
+                      to="/$collection"
+                      params={{ collection: parentCollection.slug }}
+                    />
+                  ),
+                },
+              ]
+            : []),
+          { label: collection.chipTitle },
+        ]),
+  ]
 
   const heading = facet?.heading ?? collection.title
   const description = facet?.description ?? collection.description

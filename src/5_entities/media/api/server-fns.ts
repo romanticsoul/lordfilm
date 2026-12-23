@@ -17,8 +17,15 @@ import type {
   MediaSuggestion,
 } from "../model/types"
 
+import { getCollectionBySlug } from "../model/collections"
 import { NON_FICTION_EXCLUDED_GENRES } from "../model/constants"
+import {
+  countFacetRowsForResolved,
+  filterFacetRowsForCollection,
+} from "../model/facet-index"
+import { FACET_MIN_INDEX_TITLES, resolveCollectionFacetPath } from "../model/facets"
 import { loadCatalogFacetNames } from "./facet-lookup.server"
+import { loadQualityFacetRows } from "./facet-rows.server"
 import {
   buildMovieListQuery,
   mapMediaDetail,
@@ -32,6 +39,38 @@ export const catalogFacetNamesServerFn = createServerFn({ method: "GET" })
   .validator((data: Record<string, unknown> | undefined) => data ?? {})
   .handler(async (): Promise<CatalogFacetNames> => {
     return loadCatalogFacetNames()
+  })
+
+const MAX_FACET_SLUGS_TO_CHECK = 40
+
+export const facetIndexabilityServerFn = createServerFn({ method: "GET" })
+  .validator((data: { collectionSlug?: string; slugs?: string[] }) => ({
+    collectionSlug:
+      typeof data.collectionSlug === "string" ? data.collectionSlug.slice(0, 100) : "",
+    slugs: (Array.isArray(data.slugs) ? data.slugs : [])
+      .filter((slug): slug is string => typeof slug === "string")
+      .slice(0, MAX_FACET_SLUGS_TO_CHECK)
+      .map((slug) => slug.slice(0, 200)),
+  }))
+  .handler(async ({ data }): Promise<boolean[]> => {
+    const collection = getCollectionBySlug(data.collectionSlug)
+    if (!collection || data.slugs.length === 0) {
+      return data.slugs.map(() => false)
+    }
+    const [names, rows] = await Promise.all([
+      loadCatalogFacetNames(),
+      loadQualityFacetRows(),
+    ])
+    const collectionRows = filterFacetRowsForCollection(rows, collection)
+    return data.slugs.map((slug) => {
+      const segments = slug.split("/").filter(Boolean)
+      const target = resolveCollectionFacetPath(segments, names)
+      if (!target) return false
+      return (
+        countFacetRowsForResolved(collectionRows, collection, target) >=
+        FACET_MIN_INDEX_TITLES
+      )
+    })
   })
 
 function clampInteger(value: number, min: number, max: number): number {

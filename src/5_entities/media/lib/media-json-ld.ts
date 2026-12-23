@@ -116,6 +116,7 @@ export function createCollectionJsonLd(options: {
   path: string
   items: Media[]
   breadcrumbs: Array<{ name: string; url: string }>
+  positionOffset?: number
 }) {
   const url = options.path.startsWith("http")
     ? options.path
@@ -149,7 +150,7 @@ export function createCollectionJsonLd(options: {
         numberOfItems: options.items.length,
         itemListElement: options.items.map((media, index) => ({
           "@type": "ListItem",
-          position: index + 1,
+          position: (options.positionOffset ?? 0) + index + 1,
           url: `${SITE_URL}/watch/${media.slug}`,
           name: `${media.title} (${media.year})`,
         })),

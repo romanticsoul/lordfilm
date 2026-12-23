@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 
 import {
+  buildCollectionBreadcrumbs,
   buildCollectionMediaParams,
   createCollectionJsonLd,
   createMediaQueryParams,
@@ -31,32 +32,48 @@ export const Route = createFileRoute("/$collection/")({
     const { collection, response, noindex } = loaderData
     const page = response.page
     const canonicalPath = `/${collection.slug}${page > 1 ? `?p=${page}` : ""}`
+    const pageNote = page > 1 ? ` Страница ${page}.` : ""
     const title =
       page > 1
         ? `${collection.title} — страница ${page} — LORDFILM`
         : `${collection.title} — LORDFILM`
-    const parent = collection.parentSlug
-      ? getCollectionBySlug(collection.parentSlug)
-      : null
+    const description = `${collection.description}${pageNote}`
+    const collectionBreadcrumbs = buildCollectionBreadcrumbs(collection)
     const breadcrumbs = [
       { name: "Главная", url: `${SITE_URL}/` },
-      ...(parent ? [{ name: parent.chipTitle, url: `${SITE_URL}/${parent.slug}` }] : []),
-      { name: collection.chipTitle, url: `${SITE_URL}/${collection.slug}` },
+      ...collectionBreadcrumbs.map((item, index) => {
+        const isLast = index === collectionBreadcrumbs.length - 1
+        return {
+          name: item.label,
+          url:
+            isLast && item.collectionSlug === collection.slug
+              ? `${SITE_URL}${canonicalPath}`
+              : item.collectionSlug
+                ? `${SITE_URL}/${item.collectionSlug}`
+                : `${SITE_URL}/${collection.slug}`,
+        }
+      }),
     ]
     const jsonLd = createCollectionJsonLd({
       name: collection.title,
-      description: collection.description,
+      description,
       path: canonicalPath,
       items: response.items,
       breadcrumbs,
+      positionOffset: (response.page - 1) * response.limit,
     })
+    const image = response.items[0]?.poster
 
     return {
       ...buildSeoHead({
         title,
-        description: collection.description,
+        description,
         path: canonicalPath,
         robots: noindex ? "noindex, follow" : undefined,
+        image,
+        imageAlt: response.items[0] ? `Постер «${response.items[0].title}»` : undefined,
+        imageWidth: image ? 600 : undefined,
+        imageHeight: image ? 900 : undefined,
       }),
       scripts: [
         {

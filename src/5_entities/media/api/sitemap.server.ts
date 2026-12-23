@@ -2,24 +2,9 @@ import { requestPoiskkino } from "@shared/api/poiskkino/client.server"
 import { SITE_URL } from "@shared/config/site"
 import { createPersonSlug } from "@shared/lib/slug"
 
-import { COLLECTIONS, type MediaCollection } from "../model/collections"
-import {
-  createCountryFacetSlug,
-  createGenreFacetSlug,
-  FACET_MIN_INDEX_TITLES,
-} from "../model/facets"
-
-type FacetCountRow = {
-  type: string
-  value: string
-  count: number
-}
-
-type FacetCountsResponse = {
-  genres: FacetCountRow[]
-  countries: FacetCountRow[]
-  years: FacetCountRow[]
-}
+import { COLLECTIONS } from "../model/collections"
+import { buildFacetSitemapPaths } from "../model/facet-index"
+import { loadQualityFacetRows } from "./facet-rows.server"
 
 type SitemapMovieDoc = {
   slug?: string
@@ -42,10 +27,6 @@ type SitemapEntry = {
 
 const SITEMAP_CACHE_TTL_MS = 60 * 60 * 1000
 const PERSON_SITEMAP_CHUNK_SIZE = 45_000
-
-const ROOT_COLLECTIONS = COLLECTIONS.filter(
-  (collection) => collection.parentSlug === null,
-)
 
 const xmlCache = new Map<string, { xml: string; expiresAt: number }>()
 const xmlPending = new Map<string, Promise<string>>()
@@ -115,29 +96,11 @@ function getCachedXml(key: string, loader: () => Promise<string>): Promise<strin
   return promise
 }
 
-function addFacetEntries(
-  entries: Set<string>,
-  rows: FacetCountRow[],
-  rootByType: Map<string, MediaCollection>,
-  toSlug: (value: string) => string,
-) {
-  for (const row of rows) {
-    if (row.count < FACET_MIN_INDEX_TITLES) continue
-    const collection = rootByType.get(row.type)
-    if (!collection) continue
-    entries.add(`${SITE_URL}/${collection.slug}/${toSlug(row.value)}`)
-  }
-}
-
 async function loadFacetEntries(entries: Set<string>) {
-  const counts = await requestPoiskkino<FacetCountsResponse>("/v1/facets/counts")
-  const rootByType = new Map<string, MediaCollection>(
-    ROOT_COLLECTIONS.map((collection) => [collection.type, collection]),
-  )
-
-  addFacetEntries(entries, counts.genres, rootByType, createGenreFacetSlug)
-  addFacetEntries(entries, counts.countries, rootByType, createCountryFacetSlug)
-  addFacetEntries(entries, counts.years, rootByType, (value) => value)
+  const rows = await loadQualityFacetRows()
+  for (const path of buildFacetSitemapPaths(rows)) {
+    entries.add(`${SITE_URL}${path}`)
+  }
 }
 
 async function loadTitleEntries(): Promise<SitemapEntry[]> {

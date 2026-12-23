@@ -81,17 +81,21 @@ server functions) — браузер не обращается к API напря
   `/series/rossiya`, `/movies/ssha`), которые также поддерживают жанр, год и
   сортировку: `/series/istoriya/rossiya`, `/series/istoriya/2024-2026/rossiya`;
 - SEO-подборки по жанру, году, региону/стране с уникальными H1,
-  title/description, self-canonical, хлебными крошками, связанными подборками и
-  JSON-LD `CollectionPage` + `ItemList` + `BreadcrumbList`; неверный порядок
-  сегментов 301-редиректит на канонический путь, конфликт региона и страны даёт
-  404; тонкие/пустые подборки и нестандартная сортировка получают
-  `noindex, follow`; query-параметры на коллекциях используются только для
+  title/description, self-canonical, хлебными крошками по шагам фильтра
+  (`жанр → год → место`), связанными подборками и JSON-LD `CollectionPage` +
+  `ItemList` + `BreadcrumbList`; неверный порядок сегментов 301-редиректит на
+  канонический путь, конфликт региона и страны даёт 404; тонкие/пустые подборки,
+  служебные жанры «мультфильм»/«аниме» и нестандартная сортировка получают
+  `noindex, follow`; связанные подборки и «убрать фильтр» ведут только на
+  страницы с 6+ тайтлами; query-параметры на коллекциях используются только для
   сортировки (`?s=`) и пагинации (`?p=`), фильтры — только в пути;
 - индексация: `/sitemap.xml` — индекс sitemap-файлов (кэш на час):
-  `section=main` — `/search`, базовые коллекции и facet-подборки с контентом;
-  `section=titles` — качественные тайтлы и их страницы `/people`;
-  `section=persons&page=N` — страницы персон с фото и фильмографией (чанки по
-  45 000 URL); `/robots.txt` указывает на sitemap;
+  `section=main` — `/search`, базовые коллекции и все индексные facet-подборки
+  с 6+ тайтлами (жанры, страны, регионы, годы и годовые диапазоны, а также их
+  комбинации с учётом базовых фильтров коллекции); `section=titles` —
+  качественные тайтлы и их страницы `/people`; `section=persons&page=N` —
+  страницы персон с фото и фильмографией (чанки по 45 000 URL); `/robots.txt`
+  указывает на sitemap;
 - полнотекстовый поиск `/search`: H1 и интро, FTS5-поиск по `q`, фильтры по
   жанру/году/сортировке и пагинация; базовый `/search` индексируется и входит в
   sitemap, query-состояния и фильтры получают `noindex, follow` и canonical на
@@ -112,13 +116,16 @@ server functions) — браузер не обращается к API напря
 - страница персоны `/person/$slug`: фото, профессии, доступные биографические
   данные, факты и пагинированная фильмография с ролями и ссылками на тайтлы;
 - SEO: self-referencing canonical для каждой страницы (включая `?p=` у
-  пагинации), Open Graph/Twitter с `og:locale`, `og:image` (фон/постер/фото,
-  alt и размеры), JSON-LD `Movie`/`TVSeries` с `actor`, `director`, средним
-  рейтингом, длительностью, возрастным рейтингом, странами и студией; на главной —
-  `WebSite` + `SearchAction` + `Organization`; на поиске — `SearchResultsPage`
-  - `ItemList`; `BreadcrumbList`, `CollectionPage` + `ItemList` для списка
-    участников и `ProfilePage` + `Person` для страниц персон; 301 для
-    неканонических slug'ов тайтлов и персон, `noindex` у 404;
+  пагинации), Open Graph/Twitter с `og:locale`, `og:image` (фон/постер/фото
+  первого тайтла в коллекциях, alt и размеры), JSON-LD `Movie`/`TVSeries` с
+  `actor`, `director`, средним рейтингом, длительностью, возрастным рейтингом,
+  странами и студией; на главной — `WebSite` + `SearchAction` + `Organization`;
+  на поиске — `SearchResultsPage` + `ItemList`; для коллекций и facet-подборок —
+  `CollectionPage` + `ItemList` + `BreadcrumbList`, у пагинации в title и
+  description добавляется номер страницы, а позиции `ItemList` продолжаются с
+  учётом страницы; `BreadcrumbList`, `ItemList` для списка участников и
+  `ProfilePage` + `Person` для страниц персон; 301 для неканонических slug'ов
+  тайтлов и персон, `noindex` у 404;
 - изображения: адаптивные `srcset` под размеры постеров, фонов и фото, `loading="lazy"`
   по умолчанию, `eager` + `fetchPriority="high"` только для LCP-изображений,
   `decoding="async"`, `width`/`height` и preconnect к CDN;

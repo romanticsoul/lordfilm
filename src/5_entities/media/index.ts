@@ -5,6 +5,7 @@ export { getFeaturedMedia } from "./api/get-featured-media"
 export { getMedia } from "./api/get-media"
 export { getMediaBySlug } from "./api/get-media-by-slug"
 export { getCatalogFacetNames } from "./api/get-facet-names"
+export { checkFacetIndexability } from "./api/get-facet-indexability"
 export { getMediaPlayers } from "./api/get-media-players"
 export { getMediaSimilar } from "./api/get-media-similar"
 export { getTopRatedMedia } from "./api/get-top-rated-media"
@@ -50,14 +51,17 @@ export {
   type MediaSearch,
 } from "./model/query-params"
 export {
+  buildCollectionBreadcrumbs,
   buildFacetMediaParams,
   buildFacetSeo,
   buildRelatedFacets,
   createCountryFacetSlug,
   createGenreFacetSlug,
   FACET_MIN_INDEX_TITLES,
+  isServiceFacetGenre,
   resolveCollectionFacetPath,
   type CatalogFacetNames,
+  type CollectionBreadcrumb,
   type DynamicFacetFilters,
   type FacetSeo,
   type RelatedFacetLink,
