@@ -6,8 +6,6 @@ import {
   createCountryFacetSlug,
   createGenreSlug,
   formatDuration,
-  formatEpisodes,
-  formatSeasons,
   type Media,
   MediaAgeBadge,
   MediaPoster,
@@ -29,10 +27,7 @@ type WatchDetailsProps = {
 }
 
 export function WatchDetails({ media, hasSimilar }: WatchDetailsProps) {
-  const seriesMeta = [formatSeasons(media.seasons), formatEpisodes(media.episodes)]
-    .filter(Boolean)
-    .join(" · ")
-  const meta = media.isSeries ? seriesMeta : formatDuration(media.durationMinutes)
+  const meta = media.isSeries ? undefined : formatDuration(media.durationMinutes)
   const collectionSlug = TYPE_COLLECTION[media.type]
   const metaLinkClass =
     "underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:text-white focus-visible:underline focus-visible:outline-none"
