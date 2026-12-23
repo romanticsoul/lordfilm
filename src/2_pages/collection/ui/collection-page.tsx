@@ -1,10 +1,12 @@
-import { Link } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 
 import {
+  facetQueryToSearch,
   getCollectionBySlug,
   type MediaCollection,
   type MediaQueryParams,
   type MediaResponse,
+  queryToMediaSearch,
 } from "@entities/media"
 import { CollectionFilters } from "@features/collection-filters"
 import { PAGE_TOP_OFFSET } from "@shared/config/layout"
@@ -20,6 +22,8 @@ export type CollectionFacetView = {
   description: string
   breadcrumbLabel: string
   related?: Array<{ label: string; facet: string }>
+  genreSlug?: string
+  genreLabel?: string
 }
 
 type CollectionPageProps = {
@@ -35,6 +39,7 @@ export function CollectionPage({
   response,
   facet,
 }: CollectionPageProps) {
+  const navigate = useNavigate()
   const parentCollection = collection.parentSlug
     ? getCollectionBySlug(collection.parentSlug)
     : null
@@ -62,6 +67,38 @@ export function CollectionPage({
 
   const heading = facet?.heading ?? collection.title
   const description = facet?.description ?? collection.description
+  const showFilters = !facet || Boolean(facet.genreSlug)
+
+  function handleGenreChange(genre: string | null) {
+    if (!facet?.genreSlug) return
+    if (!genre) {
+      void navigate({
+        to: "/$collection",
+        params: { collection: collection.slug },
+        search: queryToMediaSearch({ ...query, genre: null, page: 1 }),
+      })
+      return
+    }
+    void navigate({
+      to: "/$collection/$facet",
+      params: { collection: collection.slug, facet: genre },
+      search: facetQueryToSearch({
+        year: query.year,
+        region: query.region,
+        sort: query.sort,
+        page: 1,
+      }),
+    })
+  }
+
+  function handleFacetReset() {
+    if (!facet?.genreSlug) return
+    void navigate({
+      to: "/$collection",
+      params: { collection: collection.slug },
+      search: {},
+    })
+  }
 
   return (
     <div className="pb-10">
@@ -94,12 +131,16 @@ export function CollectionPage({
           collection={collection}
           activeSlug={facet ? null : collection.slug}
         />
-        {facet ? null : (
+        {showFilters ? (
           <CollectionFilters
             query={query}
             showRegion={!collection.filters.countries?.length}
+            genreValue={facet?.genreSlug}
+            genreLabel={facet?.genreLabel}
+            onGenreChange={facet?.genreSlug ? handleGenreChange : undefined}
+            onReset={facet?.genreSlug ? handleFacetReset : undefined}
           />
-        )}
+        ) : null}
       </div>
 
       <CollectionResults collection={collection} query={query} response={response} />

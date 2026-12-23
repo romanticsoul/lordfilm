@@ -6,6 +6,8 @@ import {
   buildRelatedFacets,
   createCollectionJsonLd,
   FACET_MIN_INDEX_TITLES,
+  facetQueryToSearch,
+  facetSearchToQuery,
   getCatalogFacetNames,
   getCollectionBySlug,
   getMedia,
@@ -19,7 +21,7 @@ import { buildSeoHead } from "@shared/lib/seo-head"
 
 export const Route = createFileRoute("/$collection/$facet")({
   validateSearch: validateFacetSearch,
-  loaderDeps: ({ search }) => ({ page: search.p ?? 1 }),
+  loaderDeps: ({ search }) => facetSearchToQuery(search),
   loader: async ({ params, deps }) => {
     const collection = getCollectionBySlug(params.collection)
     if (!collection || collection.parentSlug !== null) throw notFound()
@@ -32,17 +34,17 @@ export const Route = createFileRoute("/$collection/$facet")({
       throw redirect({
         to: "/$collection/$facet",
         params: { collection: collection.slug, facet: facet.slug },
-        search: deps.page > 1 ? { p: deps.page } : {},
+        search: facetQueryToSearch(deps),
         statusCode: 301,
       })
     }
 
-    const response = await getMedia(buildFacetMediaParams(collection, facet, deps.page))
+    const response = await getMedia(buildFacetMediaParams(collection, facet, deps))
     if (response.totalPages > 0 && deps.page > response.totalPages) {
       throw redirect({
         to: "/$collection/$facet",
         params: { collection: collection.slug, facet: facet.slug },
-        search: response.totalPages > 1 ? { p: response.totalPages } : {},
+        search: facetQueryToSearch({ ...deps, page: response.totalPages }),
         statusCode: 302,
       })
     }
@@ -58,7 +60,9 @@ export const Route = createFileRoute("/$collection/$facet")({
       label: item.label,
       facet: item.facet.slug,
     }))
-    const noindex = response.totalCount < FACET_MIN_INDEX_TITLES
+    const hasExtraFilters =
+      deps.year !== null || deps.region !== null || deps.sort !== "default"
+    const noindex = response.totalCount < FACET_MIN_INDEX_TITLES || hasExtraFilters
     return { collection, facet, response, seo, related, noindex }
   },
   head: ({ loaderData }) => {
@@ -101,13 +105,15 @@ export const Route = createFileRoute("/$collection/$facet")({
 })
 
 function FacetRoute() {
-  const { collection, response, seo, related } = Route.useLoaderData()
+  const search = Route.useSearch()
+  const facetQuery = facetSearchToQuery(search)
+  const { collection, facet, response, seo, related } = Route.useLoaderData()
   const query: MediaQueryParams = {
     q: "",
     genre: null,
-    year: null,
-    region: null,
-    sort: "default",
+    year: facet.kind === "genre" ? facetQuery.year : null,
+    region: facet.kind === "genre" ? facetQuery.region : null,
+    sort: facet.kind === "genre" ? facetQuery.sort : "default",
     page: response.page,
   }
 
@@ -121,6 +127,8 @@ function FacetRoute() {
         description: seo.description,
         breadcrumbLabel: seo.breadcrumbLabel,
         related,
+        genreSlug: facet.kind === "genre" ? facet.slug : undefined,
+        genreLabel: facet.kind === "genre" ? facet.value : undefined,
       }}
     />
   )

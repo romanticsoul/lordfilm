@@ -2,9 +2,12 @@ import { pluralize } from "@shared/lib/pluralize"
 import { slugifyTitle } from "@shared/lib/slug"
 
 import type { MediaCollection } from "./collections"
+import type { FacetQueryParams } from "./query-params"
 import type { GetMediaParams } from "./types"
 
 import { MEDIA_PAGE_SIZE, QUALITY_FILTERS, TYPE_LABEL_PLURAL } from "./constants"
+import { getYearRange } from "./query-params"
+import { getRegionBySlug } from "./regions"
 
 export type CatalogFacetNames = {
   genres: string[]
@@ -183,18 +186,24 @@ export function resolveMediaFacet(
 export function buildFacetMediaParams(
   collection: MediaCollection,
   facet: MediaFacet,
-  page = 1,
+  query: FacetQueryParams = { year: null, region: null, sort: "default", page: 1 },
 ): GetMediaParams {
   const base: GetMediaParams = {
     ...QUALITY_FILTERS,
     types: collection.filters.types,
-    sort: "default",
-    page,
+    sort: query.sort,
+    page: query.page,
     limit: MEDIA_PAGE_SIZE,
   }
 
   if (facet.kind === "genre") {
-    return { ...base, requiredGenres: [facet.value] }
+    const region = getRegionBySlug(query.region)
+    return {
+      ...base,
+      requiredGenres: [facet.value],
+      ...(region ? { countries: [...region.countries] } : {}),
+      ...(query.year ? getYearRange(query.year) : {}),
+    }
   }
 
   if (facet.kind === "year") {

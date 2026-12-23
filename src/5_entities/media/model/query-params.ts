@@ -16,7 +16,6 @@ const GENRES = [
   "комедия",
   "криминал",
   "мелодрама",
-  "познавательный",
   "приключения",
   "семейный",
   "спорт",
@@ -51,7 +50,17 @@ export type MediaSearch = {
 }
 
 export type FacetSearch = {
+  y?: string
+  r?: MediaRegionSlug
+  s?: MediaSort
   p?: number
+}
+
+export type FacetQueryParams = {
+  year: string | null
+  region: MediaRegionSlug | null
+  sort: MediaSort
+  page: number
 }
 
 function getString(value: unknown) {
@@ -69,8 +78,23 @@ function parsePage(value: unknown): number | undefined {
   return undefined
 }
 
+function parseSortValue(value: unknown): MediaSort | undefined {
+  const sortValue = getString(value)
+  return SORT_OPTIONS.find((option) => option.value === sortValue)?.value
+}
+
 export function validateFacetSearch(search: Record<string, unknown>): FacetSearch {
   const result: FacetSearch = {}
+
+  const year = getString(search.y)
+  if (year && YEAR_VALUES.has(year)) result.y = year
+
+  const region = getString(search.r)
+  if (region && isMediaRegionSlug(region)) result.r = region
+
+  const sort = parseSortValue(search.s)
+  if (sort) result.s = sort
+
   const page = parsePage(search.p)
   if (page !== undefined) result.p = page
   return result
@@ -93,14 +117,31 @@ export function validateMediaSearch(search: Record<string, unknown>): MediaSearc
   const region = getString(search.r)
   if (region && isMediaRegionSlug(region)) result.r = region
 
-  const sortValue = getString(search.s)
-  const sort = SORT_OPTIONS.find((option) => option.value === sortValue)?.value
+  const sort = parseSortValue(search.s)
   if (sort) result.s = sort
 
   const page = parsePage(search.p)
   if (page !== undefined) result.p = page
 
   return result
+}
+
+export function facetSearchToQuery(search: FacetSearch = {}): FacetQueryParams {
+  return {
+    year: search.y ?? null,
+    region: isMediaRegionSlug(search.r) ? search.r : null,
+    sort: search.s ?? "default",
+    page: search.p ?? 1,
+  }
+}
+
+export function facetQueryToSearch(query: FacetQueryParams): FacetSearch {
+  const search: FacetSearch = {}
+  if (query.year && query.year !== "all") search.y = query.year
+  if (query.region) search.r = query.region
+  if (query.sort !== "default") search.s = query.sort
+  if (query.page > 1) search.p = query.page
+  return search
 }
 
 export function mediaSearchToQuery(search: MediaSearch = {}): MediaQueryParams {
@@ -132,7 +173,7 @@ export function getGenreNameBySlug(slug: string | null) {
   return GENRE_OPTIONS.find((option) => option.value === slug)?.label
 }
 
-function getYearRange(slug: string | null) {
+export function getYearRange(slug: string | null) {
   if (!slug || slug === "all") return {}
 
   if (slug === "before-1990") return { yearTo: 1989 }

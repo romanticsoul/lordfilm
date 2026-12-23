@@ -37,19 +37,36 @@ const REGION_ITEMS = [
 type CollectionFiltersProps = {
   query: MediaQueryParams
   showRegion?: boolean
+  genreValue?: string | null
+  genreLabel?: string
+  onGenreChange?: (genre: string | null) => void
+  onReset?: () => void
   className?: string
 }
 
 export function CollectionFilters({
   query,
   showRegion = true,
+  genreValue,
+  genreLabel,
+  onGenreChange,
+  onReset,
   className,
 }: CollectionFiltersProps) {
   const navigate = useNavigate()
   const [isPending, startTransition] = useTransition()
+  const activeGenre = genreValue !== undefined ? genreValue : query.genre
+  const genreItems =
+    genreValue && !GENRE_OPTIONS.some((option) => option.value === genreValue)
+      ? [
+          GENRE_ITEMS[0],
+          ...GENRE_OPTIONS,
+          { value: genreValue, label: genreLabel ?? genreValue },
+        ]
+      : GENRE_ITEMS
 
   const hasActiveFilters =
-    query.genre !== null ||
+    activeGenre !== null ||
     (query.year !== null && query.year !== "all") ||
     query.region !== null ||
     query.sort !== "default"
@@ -79,11 +96,16 @@ export function CollectionFilters({
       </div>
 
       <Select
-        items={GENRE_ITEMS}
-        value={query.genre ?? "all"}
+        items={genreItems}
+        value={activeGenre ?? "all"}
         onValueChange={(value) => {
           if (typeof value !== "string") return
-          updateQuery({ genre: value === "all" ? null : value })
+          const nextGenre = value === "all" ? null : value
+          if (onGenreChange) {
+            onGenreChange(nextGenre)
+            return
+          }
+          updateQuery({ genre: nextGenre })
         }}
       >
         <SelectTrigger
@@ -94,7 +116,7 @@ export function CollectionFilters({
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
-            {GENRE_ITEMS.map((item) => (
+            {genreItems.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
               </SelectItem>
@@ -193,14 +215,18 @@ export function CollectionFilters({
           variant="ghost"
           size="sm"
           disabled={!hasActiveFilters || isPending}
-          onClick={() =>
+          onClick={() => {
+            if (onReset) {
+              onReset()
+              return
+            }
             updateQuery({
               genre: null,
               year: null,
               region: null,
               sort: "default",
             })
-          }
+          }}
         >
           <IconX data-icon="inline-start" />
           Сбросить
