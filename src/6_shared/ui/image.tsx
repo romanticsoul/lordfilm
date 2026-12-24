@@ -30,7 +30,7 @@ export function AppImage({
       src={src}
       srcSet={resolvedSrcSet}
       loading={loading ?? (priority ? "eager" : "lazy")}
-      fetchPriority={priority ? "high" : undefined}
+      fetchPriority={priority ? "high" : "low"}
       decoding={decoding}
       className={cn(className)}
       {...props}

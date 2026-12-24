@@ -247,7 +247,7 @@ export function mapMediaSummary(doc: PoiskkinoMovieSummary): Media {
     id: doc.id,
     slug: doc.slug,
     title: doc.name,
-    shortDescription: "",
+    shortDescription: normalizeText(doc.shortDescription) ?? "",
     description: "",
     type: mapMediaType(doc.type),
     status: mapMediaStatus(doc.status),
@@ -322,7 +322,7 @@ function mapCredits(persons: PoiskkinoMovieDetail["persons"]): MediaCreditPerson
 
 export function mapMediaDetail(doc: PoiskkinoMovieDetail): Media {
   const media = mapMediaSummary(doc)
-  media.shortDescription = doc.shortDescription
+  media.shortDescription = normalizeText(doc.shortDescription) ?? ""
   media.description = doc.description
   media.genres = mapGenreNames(doc.genres)
   media.countries = doc.countries.map((country) => country.name)

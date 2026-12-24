@@ -43,6 +43,7 @@ export type PoiskkinoMovieSummary = {
   name: string
   alternativeName: string | null
   enName: string | null
+  shortDescription?: string | null
   type: string
   status: string
   isSeries: boolean

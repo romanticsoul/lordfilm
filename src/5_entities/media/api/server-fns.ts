@@ -144,13 +144,7 @@ export const featuredMoviesServerFn = createServerFn({ method: "GET" })
       "/v1/movies",
       query,
     )
-    const items = await Promise.all(
-      response.docs.map(async (doc) => {
-        const detail = await requestMovieDetail(doc.slug)
-        return detail ?? mapMediaSummary(doc)
-      }),
-    )
-    return items
+    return response.docs.map(mapMediaSummary)
   })
 
 export const topRatedMoviesServerFn = createServerFn({ method: "GET" })
