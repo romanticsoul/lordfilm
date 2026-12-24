@@ -29,6 +29,26 @@ type WatchInfoProps = {
   media: Media
 }
 
+function WatchRatingRow({ label, rating }: { label: string; rating?: number }) {
+  const hasRating = typeof rating === "number" && rating > 0
+
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      {hasRating ? (
+        <span className="flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums">
+          <IconStarFilled
+            className={cn("size-3.5 shrink-0", getRatingStarClass(rating))}
+          />
+          {rating.toFixed(1)}
+        </span>
+      ) : (
+        <span className="font-medium text-muted-foreground">—</span>
+      )}
+    </div>
+  )
+}
+
 export function WatchInfo({ media }: WatchInfoProps) {
   const facts: Array<{ label: string; value: string | undefined }> = [
     {
@@ -132,18 +152,9 @@ export function WatchInfo({ media }: WatchInfoProps) {
               </div>
             ))}
 
-            <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
-              <span className="text-muted-foreground">Средний рейтинг</span>
-              <span className="flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums">
-                <IconStarFilled
-                  className={cn(
-                    "size-3.5 shrink-0",
-                    getRatingStarClass(media.ratingAverage),
-                  )}
-                />
-                {media.ratingAverage.toFixed(1)}
-              </span>
-            </div>
+            <WatchRatingRow label="Кинопоиск" rating={media.ratingKp} />
+            <Separator />
+            <WatchRatingRow label="IMDb" rating={media.ratingImdb} />
           </CardContent>
         </Card>
       </aside>
