@@ -14,6 +14,10 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: DEFAULT_SITE_TITLE },
       { name: "description", content: DEFAULT_SITE_DESCRIPTION },
+      {
+        name: "turbo-verification",
+        content: "7647966b7343c29048673252e490f736",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
