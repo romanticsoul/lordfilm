@@ -16,7 +16,7 @@ type RawFacetDoc = {
 type RawFacetListResponse = {
   docs: RawFacetDoc[]
   pagination: {
-    pages?: number | null
+    nextCursor?: string | null
   }
 }
 
@@ -25,7 +25,8 @@ const CACHE_TTL_MS = 60 * 60 * 1000
 
 const BASE_QUERY: PoiskkinoQueryParams = {
   limit: PAGE_LIMIT,
-  "rating.average": "7-10",
+  sort: "-votes.kp",
+  "rating.average": "6-10",
   "votes.kp": "1000-",
   fields: "type,year,isSeries,primaryStudio,genres,countries",
   include: "genres,countries",
@@ -34,11 +35,19 @@ const BASE_QUERY: PoiskkinoQueryParams = {
 let cache: { rows: FacetSitemapRow[]; expiresAt: number } | null = null
 let pending: Promise<FacetSitemapRow[]> | null = null
 
-function fetchPage(page: number) {
-  return requestPoiskkino<RawFacetListResponse>("/v1/movies", {
-    ...BASE_QUERY,
-    page,
-  })
+async function fetchAllPages(
+  cursor: string | undefined,
+  docs: RawFacetDoc[],
+): Promise<RawFacetDoc[]> {
+  const query: PoiskkinoQueryParams = { ...BASE_QUERY }
+  if (cursor) query.cursor = cursor
+
+  const response = await requestPoiskkino<RawFacetListResponse>("/v1/movies", query)
+  docs.push(...response.docs)
+
+  const nextCursor = response.pagination.nextCursor
+  if (!nextCursor || response.docs.length === 0) return docs
+  return fetchAllPages(nextCursor, docs)
 }
 
 function mapRow(doc: RawFacetDoc): FacetSitemapRow {
@@ -53,16 +62,8 @@ function mapRow(doc: RawFacetDoc): FacetSitemapRow {
 }
 
 async function loadRows(): Promise<FacetSitemapRow[]> {
-  const first = await fetchPage(1)
-  const pages = Math.max(1, first.pagination.pages ?? 1)
-  const rest =
-    pages > 1
-      ? await Promise.all(
-          Array.from({ length: pages - 1 }, (_, index) => fetchPage(index + 2)),
-        )
-      : []
-
-  return [first, ...rest].flatMap((response) => response.docs.map(mapRow))
+  const docs = await fetchAllPages(undefined, [])
+  return docs.map(mapRow)
 }
 
 // Компактные строки качественных тайтлов для sitemap и проверки facet-ссылок.
