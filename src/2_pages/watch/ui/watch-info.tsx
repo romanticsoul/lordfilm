@@ -5,6 +5,7 @@ import {
   formatDuration,
   formatEpisodes,
   formatSeasons,
+  formatVotes,
   getRatingStarClass,
   type Media,
   type MediaType,
@@ -29,8 +30,17 @@ type WatchInfoProps = {
   media: Media
 }
 
-function WatchRatingRow({ label, rating }: { label: string; rating?: number }) {
+function WatchRatingRow({
+  label,
+  rating,
+  votes,
+}: {
+  label: string
+  rating?: number
+  votes?: number
+}) {
   const hasRating = typeof rating === "number" && rating > 0
+  const hasVotes = typeof votes === "number" && votes > 0
 
   return (
     <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
@@ -41,6 +51,11 @@ function WatchRatingRow({ label, rating }: { label: string; rating?: number }) {
             className={cn("size-3.5 shrink-0", getRatingStarClass(rating))}
           />
           {rating.toFixed(1)}
+          {hasVotes ? (
+            <span className="text-xs font-normal text-muted-foreground">
+              ({formatVotes(votes)})
+            </span>
+          ) : null}
         </span>
       ) : (
         <span className="font-medium text-muted-foreground">—</span>
@@ -152,9 +167,17 @@ export function WatchInfo({ media }: WatchInfoProps) {
               </div>
             ))}
 
-            <WatchRatingRow label="Кинопоиск" rating={media.ratingKp} />
+            <WatchRatingRow
+              label="Кинопоиск"
+              rating={media.ratingKp}
+              votes={media.votes}
+            />
             <Separator />
-            <WatchRatingRow label="IMDb" rating={media.ratingImdb} />
+            <WatchRatingRow
+              label="IMDb"
+              rating={media.ratingImdb}
+              votes={media.votesImdb}
+            />
           </CardContent>
         </Card>
       </aside>
