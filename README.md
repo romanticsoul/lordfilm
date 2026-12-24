@@ -94,12 +94,19 @@ server functions) — браузер не обращается к API напря
   сортировки (`?s=`) и пагинации (`?p=`), фильтры — только в пути;
 - индексация: `/sitemap.xml` — `sitemapindex` (кэш на час), а дочерние `urlset`
   разбиты по типам страниц и чанкам до 45 000 URL:
-  `/sitemaps/lists-N.xml` — главная, `/search`, базовые коллекции и все индексные
+  `/sitemaps/lists-N.xml` — главная, `/search`, `/about`, `/editorial-policy`,
+  `/pravoobladateljam`, `/privacy`, базовые коллекции и все индексные
   facet-подборки с 6+ тайтлами; `/sitemaps/titles-N.xml` — страницы тайтлов
-  `/watch/*`; `/sitemaps/title-people-N.xml` — страницы актёров
-  `/watch/*/people`; `/sitemaps/persons-N.xml` — страницы персон с фото и
-  фильмографией; при росте каталога каждый тип автоматически делится на
-  следующие `N`; `/robots.txt` указывает на sitemap;
+  `/watch/*` с image-тегами постеров (`image:loc` в Google Image Sitemap);
+  `/sitemaps/title-people-N.xml` — страницы актёров `/watch/*/people`;
+  `/sitemaps/persons-N.xml` — страницы персон с фото и фильмографией; при росте
+  каталога каждый тип автоматически делится на следующие `N`; `/robots.txt`
+  указывает на sitemap;
+- локальные trust-страницы с уникальным текстом и JSON-LD (`AboutPage`/`WebPage`
+  - `BreadcrumbList`), ссылки в подвале и в SEO-блоке главной;
+- HTTP-слой Nitro: brotli/gzip для HTML, XML sitemap и текстовых ответов,
+  заголовки `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy`, а при HTTPS-запросе — `Strict-Transport-Security`;
 - полнотекстовый поиск `/search`: H1 и интро, FTS5-поиск по `q`, фильтры по
   жанру/году/сортировке и пагинация; базовый `/search` индексируется и входит в
   sitemap, query-состояния и фильтры получают `noindex, follow` и canonical на
@@ -161,7 +168,10 @@ server functions) — браузер не обращается к API напря
   `https://4b377be3.obrut.show/embed/yEjM`);
 - `VITE_SITE_URL` — публичный адрес сайта для canonical, Open Graph, sitemap и
   JSON-LD (по умолчанию `http://localhost:3000`; на проде обязательно укажите
-  реальный домен).
+  реальный домен);
+- `VITE_CONTACT_EMAIL` — адрес для обращений правообладателей на странице
+  `/pravoobladateljam` (если не задан, используется `copyright@<домен>` из
+  `VITE_SITE_URL`).
 
 ## Дальше
 

@@ -11,6 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CollectionRouteImport } from './routes/$collection'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as EditorialPolicyRouteImport } from './routes/editorial-policy'
+import { Route as PravoobladateljamRouteImport } from './routes/pravoobladateljam'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -30,6 +34,26 @@ const IndexRoute = IndexRouteImport.update({
 const CollectionRoute = CollectionRouteImport.update({
   id: '/$collection',
   path: '/$collection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditorialPolicyRoute = EditorialPolicyRouteImport.update({
+  id: '/editorial-policy',
+  path: '/editorial-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PravoobladateljamRoute = PravoobladateljamRouteImport.update({
+  id: '/pravoobladateljam',
+  path: '/pravoobladateljam',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -86,6 +110,10 @@ const WatchSlugPeopleRoute = WatchSlugPeopleRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$collection': typeof CollectionRouteWithChildren
+  '/about': typeof AboutRoute
+  '/editorial-policy': typeof EditorialPolicyRoute
+  '/pravoobladateljam': typeof PravoobladateljamRoute
+  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -99,6 +127,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/editorial-policy': typeof EditorialPolicyRoute
+  '/pravoobladateljam': typeof PravoobladateljamRoute
+  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -113,6 +145,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$collection': typeof CollectionRouteWithChildren
+  '/about': typeof AboutRoute
+  '/editorial-policy': typeof EditorialPolicyRoute
+  '/pravoobladateljam': typeof PravoobladateljamRoute
+  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -129,6 +165,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$collection'
+    | '/about'
+    | '/editorial-policy'
+    | '/pravoobladateljam'
+    | '/privacy'
     | '/robots.txt'
     | '/search'
     | '/sitemap.xml'
@@ -142,6 +182,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/editorial-policy'
+    | '/pravoobladateljam'
+    | '/privacy'
     | '/robots.txt'
     | '/search'
     | '/sitemap.xml'
@@ -155,6 +199,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$collection'
+    | '/about'
+    | '/editorial-policy'
+    | '/pravoobladateljam'
+    | '/privacy'
     | '/robots.txt'
     | '/search'
     | '/sitemap.xml'
@@ -170,6 +218,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CollectionRoute: typeof CollectionRouteWithChildren
+  AboutRoute: typeof AboutRoute
+  EditorialPolicyRoute: typeof EditorialPolicyRoute
+  PravoobladateljamRoute: typeof PravoobladateljamRoute
+  PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -192,6 +244,34 @@ declare module '@tanstack/react-router' {
       path: '/$collection'
       fullPath: '/$collection'
       preLoaderRoute: typeof CollectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editorial-policy': {
+      id: '/editorial-policy'
+      path: '/editorial-policy'
+      fullPath: '/editorial-policy'
+      preLoaderRoute: typeof EditorialPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pravoobladateljam': {
+      id: '/pravoobladateljam'
+      path: '/pravoobladateljam'
+      fullPath: '/pravoobladateljam'
+      preLoaderRoute: typeof PravoobladateljamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -298,6 +378,10 @@ const WatchSlugRouteWithChildren = WatchSlugRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CollectionRoute: CollectionRouteWithChildren,
+  AboutRoute: AboutRoute,
+  EditorialPolicyRoute: EditorialPolicyRoute,
+  PravoobladateljamRoute: PravoobladateljamRoute,
+  PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

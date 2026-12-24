@@ -1,9 +1,26 @@
+import { Link } from "@tanstack/react-router"
+
 import { GENRE_OPTIONS } from "@entities/media"
 import { Badge } from "@shared/ui/badge"
 
 type SeoSectionProps = {
   totalCount: number
 }
+
+const INFO_BLOCKS = [
+  {
+    heading: "Как устроен каталог",
+    text: "Фильмы, сериалы, мультфильмы, мультсериалы и аниме собраны в тематические коллекции. Ищите по жанру, году выхода, региону или стране производства, изучайте подборки и переходите к похожим тайтлам, актёрам и режиссёрам.",
+  },
+  {
+    heading: "Откуда берутся оценки",
+    text: "Средний рейтинг — редакционная оценка на основе Кинопоиска, IMDb и TMDB с учётом числа голосов и байесовским сглаживанием. В базовых подборках остаются тайтлы с оценкой от 6 и заметным числом голосов.",
+  },
+  {
+    heading: "Как выбрать, что посмотреть",
+    text: "Начните с коллекции нужного формата или откройте рейтинг и популярные новинки. В карточке тайтла есть описание, рейтинги, состав, длительность и похожие произведения — этого достаточно, чтобы быстро определиться с выбором.",
+  },
+] as const
 
 export function SeoSection({ totalCount }: SeoSectionProps) {
   const stats = [
@@ -58,6 +75,40 @@ export function SeoSection({ totalCount }: SeoSectionProps) {
               </div>
             ))}
           </dl>
+        </div>
+
+        <div className="relative mt-8 grid gap-6 border-t border-border/70 pt-8 md:grid-cols-3">
+          {INFO_BLOCKS.map((block) => (
+            <div key={block.heading} className="flex flex-col gap-2">
+              <h3 className="font-display text-base font-bold tracking-tight">
+                {block.heading}
+              </h3>
+              <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
+                {block.text}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="relative mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <Link
+            to="/about"
+            className="font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+          >
+            О проекте
+          </Link>
+          <Link
+            to="/editorial-policy"
+            className="font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+          >
+            Как формируются рейтинги
+          </Link>
+          <Link
+            to="/pravoobladateljam"
+            className="font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+          >
+            Правообладателям
+          </Link>
         </div>
       </div>
     </section>

@@ -10,6 +10,7 @@ import type { FacetSitemapRow } from "../model/facet-index"
 type RawFacetDoc = {
   slug?: string
   updatedAt?: string
+  poster?: { url?: string | null } | null
   type: string
   year: number
   isSeries?: boolean
@@ -27,14 +28,14 @@ type RawFacetListResponse = {
 
 const PAGE_LIMIT = 250
 const CACHE_TTL_MS = 60 * 60 * 1000
-const DISK_CACHE_FILE = path.join(process.cwd(), ".cache", "facet-rows.json")
+const DISK_CACHE_FILE = path.join(process.cwd(), ".cache", "facet-rows-v2.json")
 
 const BASE_QUERY: PoiskkinoQueryParams = {
   limit: PAGE_LIMIT,
   sort: "-votes.kp",
   "rating.average": "6-10",
   "votes.kp": "1000-",
-  fields: "slug,updatedAt,type,year,isSeries,primaryStudio,genres,countries",
+  fields: "slug,updatedAt,poster,type,year,isSeries,primaryStudio,genres,countries",
   include: "genres,countries",
 }
 
@@ -60,6 +61,7 @@ function mapRow(doc: RawFacetDoc): FacetSitemapRow {
   return {
     slug: doc.slug ?? "",
     updatedAt: doc.updatedAt,
+    poster: doc.poster?.url ?? undefined,
     type: doc.type,
     year: doc.year,
     isSeries: Boolean(doc.isSeries),

@@ -15,10 +15,17 @@ const CURATED_LINKS = [
   { collection: "anime-series", label: "Аниме-сериалы" },
 ] as const
 
+const INFO_LINKS = [
+  { to: "/about", label: "О проекте" },
+  { to: "/editorial-policy", label: "Редакционная политика" },
+  { to: "/pravoobladateljam", label: "Правообладателям" },
+  { to: "/privacy", label: "Конфиденциальность" },
+] as const
+
 export function Footer() {
   return (
     <footer className="mt-16 border-t bg-card/30">
-      <div className="container grid gap-10 py-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div className="container grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
         <div className="flex max-w-sm flex-col gap-4">
           <Link
             to="/"
@@ -65,6 +72,18 @@ export function Footer() {
             <FooterCollectionLink key={studio.slug} collection={studio.slug}>
               {studio.name}
             </FooterCollectionLink>
+          ))}
+        </FooterColumn>
+
+        <FooterColumn title="Информация">
+          {INFO_LINKS.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="w-fit text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {link.label}
+            </Link>
           ))}
         </FooterColumn>
       </div>

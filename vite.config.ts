@@ -17,6 +17,9 @@ export default defineConfig({
       srcDirectory: "src",
     }),
     viteReact(),
-    nitro({ compressPublicAssets: true }),
+    nitro({
+      compressPublicAssets: true,
+      plugins: ["./src/server/seo-plugin.ts"],
+    }),
   ],
 })

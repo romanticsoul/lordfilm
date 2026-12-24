@@ -23,11 +23,15 @@ type SitemapPersonListResponse = {
 type SitemapEntry = {
   loc: string
   lastmod?: string
+  image?: {
+    loc: string
+  }
 }
 
 type SitemapTitleDoc = {
   slug: string
   lastmod?: string
+  poster?: string
 }
 
 type SitemapSection = "lists" | "titles" | "title-people" | "persons"
@@ -71,13 +75,20 @@ function toLastmod(value: string | undefined): string | undefined {
   return match?.[1]
 }
 
-function renderEntry({ loc, lastmod }: SitemapEntry) {
+function renderEntry({ loc, lastmod, image }: SitemapEntry) {
   const lastmodXml = lastmod ? `<lastmod>${lastmod}</lastmod>` : ""
-  return `<url><loc>${escapeXml(loc)}</loc>${lastmodXml}</url>`
+  const imageXml = image
+    ? `<image:image><image:loc>${escapeXml(image.loc)}</image:loc></image:image>`
+    : ""
+  return `<url><loc>${escapeXml(loc)}</loc>${lastmodXml}${imageXml}</url>`
 }
 
 function renderUrlset(entries: SitemapEntry[]) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.map(renderEntry).join("\n")}\n</urlset>\n`
+  const hasImages = entries.some((entry) => entry.image)
+  const imageNamespace = hasImages
+    ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
+    : ""
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${imageNamespace}>\n${entries.map(renderEntry).join("\n")}\n</urlset>\n`
 }
 
 function renderSitemapIndex(locs: string[]) {
@@ -138,6 +149,10 @@ async function loadListEntries(): Promise<SitemapEntry[]> {
     const urls = new Set<string>([
       `${SITE_URL}/`,
       `${SITE_URL}/search`,
+      `${SITE_URL}/about`,
+      `${SITE_URL}/editorial-policy`,
+      `${SITE_URL}/pravoobladateljam`,
+      `${SITE_URL}/privacy`,
       ...COLLECTIONS.map((collection) => `${SITE_URL}/${collection.slug}`),
     ])
     for (const path of buildFacetSitemapPaths(rows)) {
@@ -160,14 +175,24 @@ async function loadTitleDocs(): Promise<SitemapTitleDoc[]> {
   const rows = await loadQualityFacetRows()
   return rows.flatMap((row) => {
     if (!row.slug) return []
-    return [{ slug: row.slug, lastmod: toLastmod(row.updatedAt) }]
+    return [
+      {
+        slug: row.slug,
+        lastmod: toLastmod(row.updatedAt),
+        poster: row.poster,
+      },
+    ]
   })
 }
 
 function buildTitleEntries(docs: SitemapTitleDoc[], suffix = ""): SitemapEntry[] {
   return docs.map((doc) => {
     const loc = `${SITE_URL}/watch/${doc.slug}${suffix}`
-    return { loc, lastmod: doc.lastmod }
+    const entry: SitemapEntry = { loc, lastmod: doc.lastmod }
+    if (!suffix && doc.poster) {
+      entry.image = { loc: doc.poster }
+    }
+    return entry
   })
 }
 

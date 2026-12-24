@@ -16,6 +16,7 @@ import { isMediaRegionSlug, type MediaRegionSlug, REGION_OPTIONS } from "./regio
 export type FacetSitemapRow = {
   slug: string
   updatedAt?: string
+  poster?: string
   type: string
   year: number
   isSeries: boolean
