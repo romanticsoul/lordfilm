@@ -63,13 +63,30 @@ services:
       LOG_REQUESTS: "false"
       CACHE_MAX_AGE: "60"
     volumes:
-      - ./data/media.db:/data/media.db:ro
+      - ./data:/data
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/ready >/dev/null || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 5
       start_period: 15s
+    logging: *default-logging
+
+  scanner:
+    image: lordfilm-scanner:local
+    build:
+      context: ./scanner
+    container_name: lordfilm-scanner
+    restart: unless-stopped
+    environment:
+      POISKKINO_DB_PATH: /data/media.db
+      SCANNER_SYNC_INTERVAL_SECONDS: "86400"
+    volumes:
+      - ./data:/data
+      - ./scanner.env:/app/.env:ro
+    depends_on:
+      api:
+        condition: service_healthy
     logging: *default-logging
 
 volumes:

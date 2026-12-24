@@ -193,12 +193,18 @@ server functions) — браузер не обращается к API напря
 - `.env` с `APP_IMAGE`, `SITE_DOMAIN`, `SITE_URL`;
 - `api/` — исходники `poiskkino-api` и `Dockerfile` для локального образа
   `lordfilm-api:local`;
-- `data/media.db` — SQLite-база каталога (монтируется в API только для чтения).
+- `scanner/` — исходники `poiskkino-sync` и `scanner.ts` для локального образа
+  `lordfilm-scanner:local`;
+- `scanner.env` — API-ключи ПоискКино для фонового сканера (не входит в git);
+- `data/media.db` — SQLite-база каталога (общая для API и сканера, режим WAL).
 
-Compose поднимает три контейнера: `caddy` (80/443, автоматический HTTPS для
+Compose поднимает четыре контейнера: `caddy` (80/443, автоматический HTTPS для
 домена из `SITE_DOMAIN`, пока не задан — HTTP на `:80`), `app` (Nitro-сервер
-сайта, кэш facet-строк в volume `/app/.cache`) и `api` (внутренний HTTP API на
-`api:3001`, наружу не публикуется).
+сайта, кэш facet-строк в volume `/app/.cache`), `api` (внутренний HTTP API на
+`api:3001`, наружу не публикуется; читает базу только в режиме read-only) и
+`scanner` (фоновый цикл `poiskkino-sync`: раз в сутки `sync`, затем обогащение
+`person-profiles → collections → images → seasons → movie-extra`; при
+исчерпании суточного лимита ждёт сброса ключей и продолжает работу).
 
 Секреты репозитория для деплоя: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`,
 `VPS_KNOWN_HOSTS`. Переменные репозитория (необязательно): `VITE_SITE_URL`,
@@ -208,11 +214,14 @@ Compose поднимает три контейнера: `caddy` (80/443, авт�
 VPS, перезапустите compose (`docker compose up -d`) и при желании задайте
 `VITE_SITE_URL` в GitHub Variables для пересборки образа.
 
-API и база обновляются отдельно от CI сайта: в `/opt/lordfilm/api` кладётся
-актуальный исходник `poiskkino-api` (с `Dockerfile`), в
-`/opt/lordfilm/data/media.db` — SQLite-база в journal mode `DELETE`
-(`PRAGMA journal_mode=DELETE`, чтобы read-only mount работал без `-shm`/`-wal`),
-после чего выполняется `docker compose up -d --build api`.
+API, база и сканер обновляются отдельно от CI сайта: в `/opt/lordfilm/api`
+кладётся актуальный исходник `poiskkino-api` (с `Dockerfile`), в
+`/opt/lordfilm/scanner` — исходник `poiskkino-sync` и `scanner.ts` (с
+`Dockerfile`), в `/opt/lordfilm/data/media.db` — SQLite-база в режиме WAL
+(каталог `data` монтируется в API и сканер; API открывает базу только
+read-only). После обновления образов или кода выполняется
+`docker compose up -d --build api scanner`. Логи сканера:
+`docker compose logs -f scanner`.
 
 ## Дальше
 
