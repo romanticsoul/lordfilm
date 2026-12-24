@@ -34,7 +34,9 @@ export function createSiteJsonLd() {
         url,
         logo: {
           "@type": "ImageObject",
-          url: `${SITE_URL}/favicon.ico`,
+          url: `${SITE_URL}/icon-512.png`,
+          width: 512,
+          height: 512,
         },
       },
       {
