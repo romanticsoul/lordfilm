@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import { HeadContent, Scripts } from "@tanstack/react-router"
 
+import { YandexMetrika } from "@shared/lib/yandex-metrika"
 import { Footer } from "@widgets/footer"
 import { Header } from "@widgets/header"
 
@@ -26,6 +27,7 @@ export function RootDocument({ children }: { children: ReactNode }) {
             <Footer />
           </div>
         </ThemeProvider>
+        <YandexMetrika />
         <Scripts />
       </body>
     </html>
