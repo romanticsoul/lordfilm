@@ -68,9 +68,9 @@ export function MediaCard({
           <AppImage
             src={item.poster}
             alt={`Постер к «${item.title}»`}
-            imageVariant="poster"
-            width={600}
-            height={900}
+            imageVariant="card"
+            width={400}
+            height={600}
             priority={priority}
             sizes={sizes}
             className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"

@@ -1,6 +1,17 @@
-export const SITE_URL = (
-  import.meta.env.VITE_SITE_URL ?? "http://localhost:3000"
-).replace(/\/$/, "")
+const BUILD_SITE_URL = import.meta.env.VITE_SITE_URL?.trim()
+const RUNTIME_SITE_URL =
+  typeof window === "undefined" && typeof process !== "undefined"
+    ? process.env.VITE_SITE_URL?.trim()
+    : undefined
+
+function resolveSiteUrl(): string {
+  const configured = RUNTIME_SITE_URL || BUILD_SITE_URL
+  if (configured) return configured.replace(/\/+$/, "")
+  if (typeof window !== "undefined") return window.location.origin
+  return "http://localhost:3000"
+}
+
+export const SITE_URL = resolveSiteUrl()
 
 export const SITE_NAME = "LORDFILM"
 

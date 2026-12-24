@@ -1,0 +1,78 @@
+name: lordfilm
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: lordfilm-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *default-logging
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/theromanticsoul/lordfilm:latest}
+    container_name: lordfilm-app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      POISKKINO_API_URL: http://api:3001
+      VITE_SITE_URL: ${SITE_URL:-http://localhost:3000}
+    volumes:
+      - app_cache:/app/.cache
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/robots.txt >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging: *default-logging
+
+  api:
+    build:
+      context: ./api
+    image: lordfilm-api:local
+    container_name: lordfilm-api
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+      POISKKINO_DB_PATH: /data/media.db
+      LOG_REQUESTS: "false"
+      CACHE_MAX_AGE: "60"
+    volumes:
+      - ./data/media.db:/data/media.db:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/ready >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging: *default-logging
+
+volumes:
+  caddy_data:
+  caddy_config:
+  app_cache:

@@ -138,9 +138,13 @@ server functions) — браузер не обращается к API напря
   учётом страницы; `BreadcrumbList`, `ItemList` для списка участников и
   `ProfilePage` + `Person` для страниц персон; 301 для неканонических slug'ов
   тайтлов и персон, `noindex` у 404;
-- изображения: адаптивные `srcset` под размеры постеров, фонов и фото, `loading="lazy"`
-  по умолчанию, `eager` + `fetchPriority="high"` только для LCP-изображений,
-  `decoding="async"`, `width`/`height` и preconnect к CDN;
+- изображения: адаптивные `srcset` под размеры постеров, фонов и фото
+  (`150/200/300/400w` для карточек, `150/300/400/600w` для крупных постеров,
+  `480–1344w` для фонов); Yandex CDN отдаёт WebP по `Accept`; отложенная
+  загрузка через `IntersectionObserver` (`rootMargin: 200px` по вертикали) —
+  соседние слайды каруселей и нижние ряды не скачиваются до приближения к
+  видимой области; `eager` + `fetchPriority="high"` только для LCP-изображений,
+  `decoding="async"`, `width`/`height`, скелетоны и preconnect к CDN;
 - ПоискКино отдаёт фото персон и профессию (`actor`, `director`, ...), но не
   имена персонажей; поэтому в карточках показываются фото и роли-профессии,
   без выдуманных имён героев;
@@ -167,11 +171,40 @@ server functions) — браузер не обращается к API напря
 - `TURBO_EMBED_URL` — базовый URL embed-плеера Turbo (по умолчанию
   `https://4b377be3.obrut.show/embed/yEjM`);
 - `VITE_SITE_URL` — публичный адрес сайта для canonical, Open Graph, sitemap и
-  JSON-LD (по умолчанию `http://localhost:3000`; на проде обязательно укажите
-  реальный домен);
+  JSON-LD. На сервере читается из runtime-окружения (приоритет) и из build-time
+  переменной; в браузере при пустой build-time переменной используется
+  `window.location.origin`. Для локальной разработки по умолчанию
+  `http://localhost:3000`;
 - `VITE_CONTACT_EMAIL` — адрес для обращений правообладателей на странице
   `/pravoobladateljam` (если не задан, используется `copyright@<домен>` из
   `VITE_SITE_URL`).
+
+## Деплой
+
+Сайт собирается и деплоится через GitHub Actions (`.github/workflows/deploy.yml`):
+каждый push в `main` (или ручной `workflow_dispatch`) проходит `typecheck`,
+`lint`, `format:check`, собирает Docker-образ сайта и пушит его в GHCR
+(`ghcr.io/theromanticsoul/lordfilm:<sha>` и `:latest`), затем подключается по SSH
+к VPS и обновляет контейнер приложения.
+
+На VPS в `/opt/lordfilm` лежат:
+
+- `docker-compose.yml` и `Caddyfile` из каталога `deploy/`;
+- `.env` с `APP_IMAGE`, `SITE_DOMAIN`, `SITE_URL`, `CONTACT_EMAIL`;
+- `api/` — исходники `poiskkino-api` и `Dockerfile` для локального образа
+  `lordfilm-api:local`;
+- `data/media.db` — SQLite-база каталога (монтируется в API только для чтения).
+
+Compose поднимает три контейнера: `caddy` (80/443, автоматический HTTPS для
+домена из `SITE_DOMAIN`, пока не задан — HTTP на `:80`), `app` (Nitro-сервер
+сайта, кэш facet-строк в volume `/app/.cache`) и `api` (внутренний HTTP API на
+`api:3001`, наружу не публикуется).
+
+Секреты репозитория для деплоя: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`,
+`VPS_KNOWN_HOSTS`. Переменные репозитория (необязательно): `VITE_SITE_URL`,
+`VITE_CONTACT_EMAIL`. При смене домена обновите `SITE_DOMAIN` и `SITE_URL` в
+`/opt/lordfilm/.env` на VPS, перезапустите compose (`docker compose up -d`) и
+при желании задайте `VITE_SITE_URL` в GitHub Variables для пересборки образа.
 
 ## Дальше
 

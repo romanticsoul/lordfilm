@@ -1,0 +1,16 @@
+node_modules
+.output
+.cache
+.tanstack
+.git
+.github
+.vscode
+deploy
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+README.md
+AGENTS.md
+components.json
+bunfig.toml

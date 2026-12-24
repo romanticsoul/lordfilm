@@ -1,4 +1,4 @@
-export type ImageVariant = "poster" | "backdrop" | "photo"
+export type ImageVariant = "poster" | "card" | "backdrop" | "photo"
 
 type ImageSize = {
   width: number
@@ -9,7 +9,14 @@ const YANDEX_SIZES: Record<ImageVariant, readonly ImageSize[]> = {
   poster: [
     { width: 150, height: 225 },
     { width: 300, height: 450 },
+    { width: 400, height: 600 },
     { width: 600, height: 900 },
+  ],
+  card: [
+    { width: 150, height: 225 },
+    { width: 200, height: 300 },
+    { width: 300, height: 450 },
+    { width: 400, height: 600 },
   ],
   backdrop: [
     { width: 480, height: 270 },

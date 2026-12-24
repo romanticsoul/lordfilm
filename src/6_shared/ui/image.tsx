@@ -7,12 +7,21 @@ type AppImageProps = Omit<React.ComponentProps<"img">, "alt"> & {
   alt: string
   priority?: boolean
   imageVariant?: ImageVariant
+  /**
+   * Загружать изображение только когда оно приближается к видимой области.
+   * По умолчанию включено для всех не-priority изображений: это отсекает
+   * преждевременную загрузку соседних слайдов каруселей и нижних рядов.
+   */
+  deferOffscreen?: boolean
 }
+
+const OFFSCREEN_ROOT_MARGIN = "200px 0px"
 
 export function AppImage({
   alt,
   priority = false,
   imageVariant,
+  deferOffscreen = !priority,
   loading,
   decoding = "async",
   className,
@@ -22,6 +31,7 @@ export function AppImage({
   onError,
   ...props
 }: AppImageProps) {
+  const containerRef = useRef<HTMLSpanElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
   const resolvedSrcSet =
     srcSet ??
@@ -29,20 +39,45 @@ export function AppImage({
       ? getImageSrcSet(src, imageVariant)
       : undefined)
   const imageKey = `${src ?? ""}|${resolvedSrcSet ?? ""}`
+  const [revealed, setRevealed] = useState(!deferOffscreen)
   const [loadedKey, setLoadedKey] = useState<string | null>(null)
   const [failedKey, setFailedKey] = useState<string | null>(null)
+  const shouldLoad = !deferOffscreen || revealed
   const isLoaded = loadedKey === imageKey
   const hasError = failedKey === imageKey
 
   useEffect(() => {
+    if (shouldLoad) return undefined
+    const container = containerRef.current
+    if (!container) return undefined
+    if (typeof IntersectionObserver === "undefined") {
+      const timeout = window.setTimeout(() => setRevealed(true), 0)
+      return () => window.clearTimeout(timeout)
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setRevealed(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: OFFSCREEN_ROOT_MARGIN },
+    )
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [shouldLoad])
+
+  useEffect(() => {
     const image = imageRef.current
-    if (!image || !image.complete) return
+    if (!image || !shouldLoad || !image.complete) return
     if (image.naturalWidth > 0) setLoadedKey(imageKey)
     else if (image.getAttribute("src")) setFailedKey(imageKey)
-  }, [imageKey])
+  }, [imageKey, shouldLoad])
 
   return (
     <span
+      ref={containerRef}
       data-slot="app-image"
       data-image-state={isLoaded ? "loaded" : hasError ? "error" : "loading"}
       className={cn(
@@ -59,8 +94,8 @@ export function AppImage({
       <img
         ref={imageRef}
         alt={alt}
-        src={src}
-        srcSet={resolvedSrcSet}
+        src={shouldLoad ? src : undefined}
+        srcSet={shouldLoad ? resolvedSrcSet : undefined}
         loading={loading ?? (priority ? "eager" : "lazy")}
         fetchPriority={priority ? "high" : "low"}
         decoding={decoding}
