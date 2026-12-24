@@ -3,8 +3,6 @@ import { useEffect, useRef } from "react"
 
 export const YANDEX_METRIKA_ID = 115557471
 
-const YANDEX_METRIKA_SCRIPT_ID = "yandex-metrika"
-
 export const YANDEX_METRIKA_SCRIPT = `
 (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
 m[i].l=1*new Date();
@@ -19,7 +17,6 @@ type YandexMetrikaFunction = (...args: unknown[]) => void
 
 type YandexMetrikaWindow = Window & {
   ym?: YandexMetrikaFunction
-  lordfilmMetrikaInitialized?: boolean
 }
 
 export function YandexMetrika() {
@@ -27,19 +24,6 @@ export function YandexMetrika() {
     select: (state) => `${state.location.pathname}${state.location.searchStr}`,
   })
   const previousUrlRef = useRef<string | null>(null)
-
-  useEffect(() => {
-    const metrikaWindow = window as YandexMetrikaWindow
-    if (metrikaWindow.lordfilmMetrikaInitialized) return
-    metrikaWindow.lordfilmMetrikaInitialized = true
-
-    if (document.getElementById(YANDEX_METRIKA_SCRIPT_ID)) return
-
-    const script = document.createElement("script")
-    script.id = YANDEX_METRIKA_SCRIPT_ID
-    script.textContent = YANDEX_METRIKA_SCRIPT
-    document.head.appendChild(script)
-  }, [])
 
   useEffect(() => {
     const currentUrl = `${window.location.origin}${locationKey}`
