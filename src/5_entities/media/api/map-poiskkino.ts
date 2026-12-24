@@ -38,7 +38,7 @@ const MEDIA_STATUSES: readonly MediaStatus[] = [
 ]
 
 const SORT_TO_POISKKINO: Record<NonNullable<GetMediaParams["sort"]>, string> = {
-  default: "-votes.kp",
+  default: "-popularity",
   rating: "-rating.average",
   year: "-year",
 }
