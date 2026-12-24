@@ -243,26 +243,29 @@ async function generateIndexXml(): Promise<string> {
   for (const { section, count } of sections) {
     const totalPages = Math.ceil(count / SITEMAP_MAX_URLS_PER_FILE)
     for (let page = 1; page <= totalPages; page += 1) {
-      locs.push(`${SITE_URL}/sitemap.xml?section=${section}&page=${page}`)
+      locs.push(`${SITE_URL}/sitemaps/${section}-${page}.xml`)
     }
   }
 
   return renderSitemapIndex(locs)
 }
 
-export async function getSitemapXml(
-  options: { section?: string | null; page?: number } = {},
-): Promise<string | null> {
-  const section = options.section?.trim()
+const SITEMAP_FILE_RE = /^(lists|titles|title-people|persons)-([1-9]\d*)\.xml$/
 
-  if (!section) {
-    return getCachedXml("index", generateIndexXml)
-  }
+export function getSitemapIndexXml(): Promise<string> {
+  return getCachedXml("index", generateIndexXml)
+}
 
-  if (!isSitemapSection(section)) return null
+export async function getSitemapFileXml(fileName: string): Promise<string | null> {
+  const match = SITEMAP_FILE_RE.exec(fileName)
+  if (!match) return null
 
-  const page = options.page ?? 1
-  if (!Number.isInteger(page) || page < 1) return null
+  const section = match[1]
+  const pageRaw = match[2]
+  if (!section || !pageRaw || !isSitemapSection(section)) return null
+
+  const page = Number(pageRaw)
+  if (!Number.isSafeInteger(page) || page < 1) return null
 
   const cacheKey = `${section}-${page}`
   const cached = xmlCache.get(cacheKey)

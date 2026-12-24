@@ -17,6 +17,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CollectionIndexRouteImport } from './routes/$collection/index'
 import { Route as CollectionSplatRouteImport } from './routes/$collection/$'
 import { Route as PersonSlugRouteImport } from './routes/person/$slug'
+import { Route as SitemapsFileRouteImport } from './routes/sitemaps/$file'
 import { Route as WatchSlugRouteImport } from './routes/watch/$slug'
 import { Route as WatchSlugIndexRouteImport } from './routes/watch/$slug/index'
 import { Route as WatchSlugPeopleRouteImport } from './routes/watch/$slug/people'
@@ -61,6 +62,11 @@ const PersonSlugRoute = PersonSlugRouteImport.update({
   path: '/person/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapsFileRoute = SitemapsFileRouteImport.update({
+  id: '/sitemaps/$file',
+  path: '/sitemaps/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WatchSlugRoute = WatchSlugRouteImport.update({
   id: '/watch/$slug',
   path: '/watch/$slug',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$collection/$': typeof CollectionSplatRoute
   '/person/$slug': typeof PersonSlugRoute
+  '/sitemaps/$file': typeof SitemapsFileRoute
   '/watch/$slug': typeof WatchSlugRouteWithChildren
   '/$collection/': typeof CollectionIndexRoute
   '/watch/$slug/people': typeof WatchSlugPeopleRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$collection/$': typeof CollectionSplatRoute
   '/person/$slug': typeof PersonSlugRoute
+  '/sitemaps/$file': typeof SitemapsFileRoute
   '/$collection': typeof CollectionIndexRoute
   '/watch/$slug/people': typeof WatchSlugPeopleRoute
   '/watch/$slug': typeof WatchSlugIndexRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$collection/$': typeof CollectionSplatRoute
   '/person/$slug': typeof PersonSlugRoute
+  '/sitemaps/$file': typeof SitemapsFileRoute
   '/watch/$slug': typeof WatchSlugRouteWithChildren
   '/$collection/': typeof CollectionIndexRoute
   '/watch/$slug/people': typeof WatchSlugPeopleRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/$collection/$'
     | '/person/$slug'
+    | '/sitemaps/$file'
     | '/watch/$slug'
     | '/$collection/'
     | '/watch/$slug/people'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/$collection/$'
     | '/person/$slug'
+    | '/sitemaps/$file'
     | '/$collection'
     | '/watch/$slug/people'
     | '/watch/$slug'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/$collection/$'
     | '/person/$slug'
+    | '/sitemaps/$file'
     | '/watch/$slug'
     | '/$collection/'
     | '/watch/$slug/people'
@@ -162,6 +174,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   PersonSlugRoute: typeof PersonSlugRoute
+  SitemapsFileRoute: typeof SitemapsFileRoute
   WatchSlugRoute: typeof WatchSlugRouteWithChildren
 }
 
@@ -223,6 +236,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemaps/$file': {
+      id: '/sitemaps/$file'
+      path: '/sitemaps/$file'
+      fullPath: '/sitemaps/$file'
+      preLoaderRoute: typeof SitemapsFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/watch/$slug': {
       id: '/watch/$slug'
       path: '/watch/$slug'
@@ -282,6 +302,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   PersonSlugRoute: PersonSlugRoute,
+  SitemapsFileRoute: SitemapsFileRoute,
   WatchSlugRoute: WatchSlugRouteWithChildren,
 }
 export const routeTree = rootRouteImport
