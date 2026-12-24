@@ -164,7 +164,9 @@ export function PersonPage({ person, filmography }: PersonPageProps) {
                   <h2 className="font-display text-lg font-bold">Факты</h2>
                   <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-muted-foreground marker:text-primary">
                     {person.facts.map((fact) => (
-                      <li key={fact}>{fact}</li>
+                      <li key={fact} className="whitespace-pre-line">
+                        {fact}
+                      </li>
                     ))}
                   </ul>
                 </div>
