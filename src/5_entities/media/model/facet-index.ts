@@ -14,6 +14,8 @@ import { buildCollectionFilterSegments, buildCollectionMediaParams } from "./que
 import { isMediaRegionSlug, type MediaRegionSlug, REGION_OPTIONS } from "./regions"
 
 export type FacetSitemapRow = {
+  slug: string
+  updatedAt?: string
   type: string
   year: number
   isSeries: boolean

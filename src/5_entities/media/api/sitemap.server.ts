@@ -1,3 +1,5 @@
+import type { PoiskkinoQueryParams } from "@shared/api/poiskkino"
+
 import { requestPoiskkino } from "@shared/api/poiskkino/client.server"
 import { SITE_URL } from "@shared/config/site"
 import { createPersonSlug } from "@shared/lib/slug"
@@ -6,18 +8,16 @@ import { COLLECTIONS } from "../model/collections"
 import { buildFacetSitemapPaths } from "../model/facet-index"
 import { loadQualityFacetRows } from "./facet-rows.server"
 
-type SitemapMovieDoc = {
-  slug?: string
-  updatedAt?: string
-}
-
 type SitemapPersonDoc = {
   id?: number
   name?: string
 }
 
-type SitemapEntriesResponse<T = SitemapMovieDoc> = {
-  docs: T[]
+type SitemapPersonListResponse = {
+  docs: SitemapPersonDoc[]
+  pagination: {
+    nextCursor?: string | null
+  }
 }
 
 type SitemapEntry = {
@@ -35,12 +35,10 @@ type SitemapSection = "lists" | "titles" | "title-people" | "persons"
 const SITEMAP_CACHE_TTL_MS = 60 * 60 * 1000
 // Протокол sitemap: не более 50 000 URL на файл; 45 000 оставляем запас.
 const SITEMAP_MAX_URLS_PER_FILE = 45_000
+const PERSON_PAGE_LIMIT = 10_000
 
 const xmlCache = new Map<string, { xml: string; expiresAt: number }>()
 const xmlPending = new Map<string, Promise<string>>()
-
-let titleEntriesCache: { docs: SitemapTitleDoc[]; expiresAt: number } | null = null
-let titleEntriesPromise: Promise<SitemapTitleDoc[]> | null = null
 
 let personEntriesCache: { entries: SitemapEntry[]; expiresAt: number } | null = null
 let personEntriesPromise: Promise<SitemapEntry[]> | null = null
@@ -159,28 +157,11 @@ async function loadListEntries(): Promise<SitemapEntry[]> {
 }
 
 async function loadTitleDocs(): Promise<SitemapTitleDoc[]> {
-  const now = Date.now()
-  if (titleEntriesCache && titleEntriesCache.expiresAt > now) {
-    return titleEntriesCache.docs
-  }
-  if (titleEntriesPromise) return titleEntriesPromise
-
-  titleEntriesPromise = (async () => {
-    const response = await requestPoiskkino<SitemapEntriesResponse>("/v1/sitemap/titles")
-    const docs = response.docs.flatMap((doc) => {
-      if (!doc.slug) return []
-      return [{ slug: doc.slug, lastmod: toLastmod(doc.updatedAt) }]
-    })
-    titleEntriesCache = {
-      docs,
-      expiresAt: Date.now() + SITEMAP_CACHE_TTL_MS,
-    }
-    return docs
-  })().finally(() => {
-    titleEntriesPromise = null
+  const rows = await loadQualityFacetRows()
+  return rows.flatMap((row) => {
+    if (!row.slug) return []
+    return [{ slug: row.slug, lastmod: toLastmod(row.updatedAt) }]
   })
-
-  return titleEntriesPromise
 }
 
 function buildTitleEntries(docs: SitemapTitleDoc[], suffix = ""): SitemapEntry[] {
@@ -188,6 +169,30 @@ function buildTitleEntries(docs: SitemapTitleDoc[], suffix = ""): SitemapEntry[]
     const loc = `${SITE_URL}/watch/${doc.slug}${suffix}`
     return { loc, lastmod: doc.lastmod }
   })
+}
+
+type PersonListItem = { id: number; name: string }
+
+async function fetchPersonDocs(
+  cursor: string | undefined,
+  items: PersonListItem[],
+): Promise<PersonListItem[]> {
+  const query: PoiskkinoQueryParams = {
+    limit: PERSON_PAGE_LIMIT,
+    sort: "id",
+    fields: "id,name",
+    photo: true,
+  }
+  if (cursor) query.cursor = cursor
+
+  const response = await requestPoiskkino<SitemapPersonListResponse>("/v1/persons", query)
+  for (const doc of response.docs) {
+    if (doc.id && doc.name) items.push({ id: doc.id, name: doc.name })
+  }
+
+  const nextCursor = response.pagination.nextCursor
+  if (!nextCursor || response.docs.length === 0) return items
+  return fetchPersonDocs(nextCursor, items)
 }
 
 async function loadPersonEntries(): Promise<SitemapEntry[]> {
@@ -198,14 +203,10 @@ async function loadPersonEntries(): Promise<SitemapEntry[]> {
   if (personEntriesPromise) return personEntriesPromise
 
   personEntriesPromise = (async () => {
-    const response =
-      await requestPoiskkino<SitemapEntriesResponse<SitemapPersonDoc>>(
-        "/v1/sitemap/persons",
-      )
-    const entries = response.docs.flatMap((doc) => {
-      if (!doc.id || !doc.name) return []
-      return [{ loc: `${SITE_URL}/person/${createPersonSlug(doc.id, doc.name)}` }]
-    })
+    const items = await fetchPersonDocs(undefined, [])
+    const entries = items.map((item) => ({
+      loc: `${SITE_URL}/person/${createPersonSlug(item.id, item.name)}`,
+    }))
     personEntriesCache = {
       entries,
       expiresAt: Date.now() + SITEMAP_CACHE_TTL_MS,

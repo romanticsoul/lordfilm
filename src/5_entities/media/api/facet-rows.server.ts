@@ -5,6 +5,8 @@ import { requestPoiskkino } from "@shared/api/poiskkino/client.server"
 import type { FacetSitemapRow } from "../model/facet-index"
 
 type RawFacetDoc = {
+  slug?: string
+  updatedAt?: string
   type: string
   year: number
   isSeries?: boolean
@@ -28,7 +30,7 @@ const BASE_QUERY: PoiskkinoQueryParams = {
   sort: "-votes.kp",
   "rating.average": "6-10",
   "votes.kp": "1000-",
-  fields: "type,year,isSeries,primaryStudio,genres,countries",
+  fields: "slug,updatedAt,type,year,isSeries,primaryStudio,genres,countries",
   include: "genres,countries",
 }
 
@@ -52,6 +54,8 @@ async function fetchAllPages(
 
 function mapRow(doc: RawFacetDoc): FacetSitemapRow {
   return {
+    slug: doc.slug ?? "",
+    updatedAt: doc.updatedAt,
     type: doc.type,
     year: doc.year,
     isSeries: Boolean(doc.isSeries),
@@ -63,7 +67,7 @@ function mapRow(doc: RawFacetDoc): FacetSitemapRow {
 
 async function loadRows(): Promise<FacetSitemapRow[]> {
   const docs = await fetchAllPages(undefined, [])
-  return docs.map(mapRow)
+  return docs.map(mapRow).filter((row) => row.slug !== "")
 }
 
 // Компактные строки качественных тайтлов для sitemap и проверки facet-ссылок.
