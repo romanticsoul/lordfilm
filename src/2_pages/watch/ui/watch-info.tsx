@@ -1,5 +1,6 @@
 import { IconArrowRight, IconStarFilled } from "@tabler/icons-react"
 import { Link } from "@tanstack/react-router"
+import { Fragment, type ReactNode } from "react"
 
 import {
   formatDuration,
@@ -65,7 +66,11 @@ function WatchRatingRow({
 }
 
 export function WatchInfo({ media }: WatchInfoProps) {
-  const facts: Array<{ label: string; value: string | undefined }> = [
+  const directors = (media.credits ?? []).filter((person) =>
+    person.roles.some((role) => role.key === "director"),
+  )
+
+  const facts: Array<{ label: string; value: string | ReactNode | undefined }> = [
     {
       label: "Годы",
       value:
@@ -73,7 +78,28 @@ export function WatchInfo({ media }: WatchInfoProps) {
           ? `${media.year} – ${media.endYear}`
           : undefined,
     },
-    { label: "Режиссёр", value: media.director },
+    {
+      label: "Режиссёр",
+      value:
+        directors.length > 0 ? (
+          <>
+            {directors.map((person, index) => (
+              <Fragment key={person.id}>
+                {index > 0 ? ", " : null}
+                <Link
+                  to="/person/$slug"
+                  params={{ slug: createPersonSlug(person.id, person.name) }}
+                  className="underline-offset-4 transition-colors outline-none hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline"
+                >
+                  {person.name}
+                </Link>
+              </Fragment>
+            ))}
+          </>
+        ) : (
+          media.director
+        ),
+    },
     { label: "Студия", value: media.studio },
     {
       label: media.isSeries ? "Сезоны" : "Длительность",
@@ -89,8 +115,10 @@ export function WatchInfo({ media }: WatchInfoProps) {
   ]
 
   const visibleFacts = facts.filter(
-    (fact): fact is { label: string; value: string } =>
-      typeof fact.value === "string" && fact.value.length > 0,
+    (fact): fact is { label: string; value: string | ReactNode } =>
+      typeof fact.value === "string"
+        ? fact.value.length > 0
+        : fact.value !== undefined && fact.value !== null && fact.value !== false,
   )
 
   return (
