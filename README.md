@@ -190,7 +190,7 @@ server functions) — браузер не обращается к API напря
 На VPS в `/opt/lordfilm` лежат:
 
 - `docker-compose.yml` и `Caddyfile` из каталога `deploy/`;
-- `.env` с `APP_IMAGE`, `SITE_DOMAIN`, `SITE_URL`, `CONTACT_EMAIL`;
+- `.env` с `APP_IMAGE`, `SITE_DOMAIN`, `SITE_URL`;
 - `api/` — исходники `poiskkino-api` и `Dockerfile` для локального образа
   `lordfilm-api:local`;
 - `data/media.db` — SQLite-база каталога (монтируется в API только для чтения).
@@ -202,9 +202,17 @@ Compose поднимает три контейнера: `caddy` (80/443, авт�
 
 Секреты репозитория для деплоя: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`,
 `VPS_KNOWN_HOSTS`. Переменные репозитория (необязательно): `VITE_SITE_URL`,
-`VITE_CONTACT_EMAIL`. При смене домена обновите `SITE_DOMAIN` и `SITE_URL` в
-`/opt/lordfilm/.env` на VPS, перезапустите compose (`docker compose up -d`) и
-при желании задайте `VITE_SITE_URL` в GitHub Variables для пересборки образа.
+`VITE_CONTACT_EMAIL` — они передаются как build-args при сборке образа
+(`VITE_CONTACT_EMAIL` при пустом значении заменяется на `copyright@<домен>`).
+При смене домена обновите `SITE_DOMAIN` и `SITE_URL` в `/opt/lordfilm/.env` на
+VPS, перезапустите compose (`docker compose up -d`) и при желании задайте
+`VITE_SITE_URL` в GitHub Variables для пересборки образа.
+
+API и база обновляются отдельно от CI сайта: в `/opt/lordfilm/api` кладётся
+актуальный исходник `poiskkino-api` (с `Dockerfile`), в
+`/opt/lordfilm/data/media.db` — SQLite-база в journal mode `DELETE`
+(`PRAGMA journal_mode=DELETE`, чтобы read-only mount работал без `-shm`/`-wal`),
+после чего выполняется `docker compose up -d --build api`.
 
 ## Дальше
 
