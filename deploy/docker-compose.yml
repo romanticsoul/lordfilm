@@ -37,6 +37,9 @@ services:
       POISKKINO_API_URL: http://api:3001
       VITE_SITE_URL: ${SITE_URL:-http://localhost:3000}
       VIBIX_API_TOKEN: ${VIBIX_API_TOKEN:-}
+      TURBO_API_TOKEN: ${TURBO_API_TOKEN:-}
+      TURBO_SITE_ID: ${TURBO_SITE_ID:-504}
+      TURBO_API_URL: ${TURBO_API_URL:-https://api.turbo.ms/v1}
     volumes:
       - app_cache:/app/.cache
     depends_on:

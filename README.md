@@ -162,10 +162,10 @@ server functions) — браузер не обращается к API напря
   `<ins>` + официальный SDK `graphicslab.io` загружается только на странице
   просмотра, встроенный тёмный монохромный дизайн `data-design="2"` (тёмные
   селекты с белым текстом) и `data-norewind="true"` (без кнопок перемотки ±15 с));
-  **Turbo** остаётся запасным fallback-провайдером (embed-URL вида
-  `/embed/<аккаунт>/kinopoisk/<id>`); для Turbo лениво подключается официальный
-  помощник `https://s1obrut.github.io/helper.js` (только при монтировании
-  Turbo-плеера, с 5-минутным cache-buster); при
+  **Turbo** остаётся запасным fallback-провайдером: серверный запрос к
+  `https://api.turbo.ms/v1/content/titles?site_id=<id>&kinopoisk_id=<id>` с
+  токеном `TURBO_API_TOKEN`, кэш 24 ч, из ответа берётся готовый `embed_url`
+  (iframe); при
   одном провайдере таб не показывается, при двух и более вкладки идут в порядке
   провайдеров, ошибка/отсутствие видео у Vibix не мешает Turbo; если источников
   нет — заглушка.
@@ -184,8 +184,11 @@ server functions) — браузер не обращается к API напря
 
 - `POISKKINO_API_URL` — адрес API каталога на сервере (по умолчанию
   `http://127.0.0.1:3001`);
-- `TURBO_EMBED_URL` — базовый URL embed-плеера Turbo (по умолчанию
-  `https://b0fcef2e.obrut.show/embed/0ATN`);
+- `TURBO_API_TOKEN` — серверный Bearer-токен Turbo API (в браузер не попадает;
+  без него Turbo-провайдер возвращает пустой список);
+- `TURBO_SITE_ID` — ID сайта в кабинете Turbo (по умолчанию `504`);
+- `TURBO_API_URL` — базовый URL Turbo API (по умолчанию
+  `https://api.turbo.ms/v1`);
 - `VIBIX_API_TOKEN` — серверный Bearer-токен Vibix API (в браузер не попадает;
   без него Vibix-провайдер возвращает пустой список и остаётся только Turbo);
 - `VIBIX_API_URL` — базовый URL Vibix API (по умолчанию
@@ -210,7 +213,8 @@ server functions) — браузер не обращается к API напря
 На VPS в `/opt/lordfilm` лежат:
 
 - `docker-compose.yml` и `Caddyfile` из каталога `deploy/`;
-- `.env` с `APP_IMAGE`, `SITE_DOMAIN`, `SITE_URL`, `VIBIX_API_TOKEN`;
+- `.env` с `APP_IMAGE`, `SITE_DOMAIN`, `SITE_URL`, `VIBIX_API_TOKEN`,
+  `TURBO_API_TOKEN`;
 - `api/` — исходники `poiskkino-api` и `Dockerfile` для локального образа
   `lordfilm-api:local`;
 - `scanner/` — исходники `poiskkino-sync` и `scanner.ts` для локального образа

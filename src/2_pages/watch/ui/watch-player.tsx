@@ -26,18 +26,6 @@ const VIBIX_SDK_SCRIPTS = [
   "https://alt.graphicslab.io/sdk/v2/rendex-sdk.min.js",
 ] as const
 
-const TURBO_HELPER_URL = "https://s1obrut.github.io/helper.js"
-
-function ensureTurboHelper(): void {
-  if (document.querySelector(`script[src^="${TURBO_HELPER_URL}"]`)) return
-
-  const script = document.createElement("script")
-  script.async = true
-  script.src = `${TURBO_HELPER_URL}?${Math.floor(Date.now() / 300_000)}`
-  script.dataset.turboHelper = "true"
-  document.head.appendChild(script)
-}
-
 function ensureVibixSdk(): void {
   for (const src of VIBIX_SDK_SCRIPTS) {
     if (document.querySelector(`script[src="${src}"]`)) continue
@@ -88,10 +76,6 @@ function VibixEmbed({ media, embed }: { media: Media; embed: MediaPlayerEmbed })
 }
 
 function PlayerFrame({ media, player, eager = false }: PlayerFrameProps) {
-  useEffect(() => {
-    if (player.provider === "turbo") ensureTurboHelper()
-  }, [player.provider])
-
   return (
     <div
       data-player-provider={player.provider}
