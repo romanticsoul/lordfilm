@@ -162,8 +162,10 @@ server functions) — браузер не обращается к API напря
   `<ins>` + официальный SDK `graphicslab.io` загружается только на странице
   просмотра, встроенный тёмный монохромный дизайн `data-design="2"` (тёмные
   селекты с белым текстом) и `data-norewind="true"` (без кнопок перемотки ±15 с));
-  **Turbo** остаётся запасным
-  fallback-провайдером (embed-URL вида `/embed/<аккаунт>/kinopoisk/<id>`); при
+  **Turbo** остаётся запасным fallback-провайдером (embed-URL вида
+  `/embed/<аккаунт>/kinopoisk/<id>`); для Turbo лениво подключается официальный
+  помощник `https://s1obrut.github.io/helper.js` (только при монтировании
+  Turbo-плеера, с 5-минутным cache-buster); при
   одном провайдере таб не показывается, при двух и более вкладки идут в порядке
   провайдеров, ошибка/отсутствие видео у Vibix не мешает Turbo; если источников
   нет — заглушка.
@@ -183,7 +185,7 @@ server functions) — браузер не обращается к API напря
 - `POISKKINO_API_URL` — адрес API каталога на сервере (по умолчанию
   `http://127.0.0.1:3001`);
 - `TURBO_EMBED_URL` — базовый URL embed-плеера Turbo (по умолчанию
-  `https://4b377be3.obrut.show/embed/yEjM`);
+  `https://b0fcef2e.obrut.show/embed/0ATN`);
 - `VIBIX_API_TOKEN` — серверный Bearer-токен Vibix API (в браузер не попадает;
   без него Vibix-провайдер возвращает пустой список и остаётся только Turbo);
 - `VIBIX_API_URL` — базовый URL Vibix API (по умолчанию
