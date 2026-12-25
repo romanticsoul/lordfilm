@@ -53,9 +53,7 @@ function VibixEmbed({ media, embed }: { media: Media; embed: MediaPlayerEmbed })
     ins.setAttribute("data-design", VIBIX_PLAYER_THEME.design)
     ins.setAttribute("data-width", "100%")
     ins.setAttribute("data-height", "100%")
-    for (const [key, value] of Object.entries(VIBIX_PLAYER_THEME.colors)) {
-      ins.setAttribute(`data-${key}`, value)
-    }
+    if (VIBIX_PLAYER_THEME.noRewind) ins.setAttribute("data-norewind", "true")
     ins.style.display = "block"
     ins.style.width = "100%"
     ins.style.height = "100%"
