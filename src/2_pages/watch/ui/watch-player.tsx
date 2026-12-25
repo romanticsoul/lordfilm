@@ -1,7 +1,12 @@
 import { IconPlayerPlayFilled } from "@tabler/icons-react"
+import { useEffect, useRef } from "react"
 
-import type { Media, MediaPlayer } from "@entities/media"
-
+import {
+  type Media,
+  type MediaPlayer,
+  type MediaPlayerEmbed,
+  VIBIX_PLAYER_THEME,
+} from "@entities/media"
 import { AppImage } from "@shared/ui/image"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui/tabs"
 
@@ -12,22 +17,88 @@ type WatchPlayerProps = {
 
 type PlayerFrameProps = {
   media: Media
-  player: Pick<MediaPlayer, "name" | "url">
+  player: MediaPlayer
   eager?: boolean
+}
+
+const VIBIX_SDK_SCRIPTS = [
+  "https://graphicslab.io/sdk/v2/rendex-sdk.min.js",
+  "https://alt.graphicslab.io/sdk/v2/rendex-sdk.min.js",
+] as const
+
+function ensureVibixSdk(): void {
+  for (const src of VIBIX_SDK_SCRIPTS) {
+    if (document.querySelector(`script[src="${src}"]`)) continue
+
+    const script = document.createElement("script")
+    script.src = src
+    script.async = true
+    script.dataset.vibixSdk = src
+    document.head.appendChild(script)
+  }
+}
+
+function VibixEmbed({ media, embed }: { media: Media; embed: MediaPlayerEmbed }) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const { publisherId, contentType, contentId } = embed
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return undefined
+
+    const ins = document.createElement("ins")
+    ins.setAttribute("data-publisher-id", publisherId)
+    ins.setAttribute("data-type", contentType)
+    ins.setAttribute("data-id", contentId)
+    ins.setAttribute("data-design", VIBIX_PLAYER_THEME.design)
+    ins.setAttribute("data-width", "100%")
+    ins.setAttribute("data-height", "100%")
+    for (const [key, value] of Object.entries(VIBIX_PLAYER_THEME.colors)) {
+      ins.setAttribute(`data-${key}`, value)
+    }
+    ins.style.display = "block"
+    ins.style.width = "100%"
+    ins.style.height = "100%"
+
+    container.replaceChildren(ins)
+    ensureVibixSdk()
+
+    return () => {
+      container.replaceChildren()
+    }
+  }, [publisherId, contentType, contentId])
+
+  return (
+    <div
+      ref={containerRef}
+      aria-label={`Плеер Vibix для просмотра: ${media.title}`}
+      className="absolute inset-0 [&>iframe]:absolute [&>iframe]:inset-0 [&>iframe]:size-full [&>iframe]:border-0"
+    />
+  )
 }
 
 function PlayerFrame({ media, player, eager = false }: PlayerFrameProps) {
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border bg-black">
-      {/* eslint-disable-next-line react/iframe-missing-sandbox -- плееры требуют полноценный iframe */}
-      <iframe
-        src={player.url}
-        title={`Плеер для просмотра: ${media.title} (${player.name})`}
-        className="absolute inset-0 size-full"
-        allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-        allowFullScreen
-        loading={eager ? "eager" : "lazy"}
-      />
+    <div
+      data-player-provider={player.provider}
+      data-player-kind={player.kind}
+      className="relative aspect-video w-full overflow-hidden rounded-2xl border bg-black"
+    >
+      {player.kind === "iframe" ? (
+        <>
+          {/* eslint-disable-next-line react/iframe-missing-sandbox -- плееры требуют полноценный iframe */}
+          <iframe
+            src={player.url}
+            title={`Плеер для просмотра: ${media.title} (${player.name})`}
+            className="absolute inset-0 size-full"
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+            allowFullScreen
+            loading={eager ? "eager" : "lazy"}
+          />
+        </>
+      ) : (
+        <VibixEmbed media={media} embed={player.embed} />
+      )}
     </div>
   )
 }
@@ -43,9 +114,7 @@ export function WatchPlayer({ media, players }: WatchPlayerProps) {
   }
 
   const tabs = players.map((player, index) => ({
-    id: player.id,
-    url: player.url,
-    name: player.name,
+    player,
     value: `player-${player.id}`,
     label: index === 0 ? "Смотреть онлайн" : `Плеер ${index + 1}`,
   }))
@@ -54,17 +123,17 @@ export function WatchPlayer({ media, players }: WatchPlayerProps) {
     <Tabs defaultValue={tabs[0].value} className="gap-4">
       <div className="-mb-2 no-scrollbar overflow-x-auto pb-2">
         <TabsList variant="line">
-          {tabs.map((player) => (
-            <TabsTrigger key={player.value} value={player.value}>
-              {player.label}
+          {tabs.map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
             </TabsTrigger>
           ))}
         </TabsList>
       </div>
 
-      {tabs.map((player, index) => (
-        <TabsContent key={player.value} value={player.value}>
-          <PlayerFrame media={media} player={player} eager={index === 0} />
+      {tabs.map((tab, index) => (
+        <TabsContent key={tab.value} value={tab.value}>
+          <PlayerFrame media={media} player={tab.player} eager={index === 0} />
         </TabsContent>
       ))}
     </Tabs>

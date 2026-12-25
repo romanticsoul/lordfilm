@@ -75,6 +75,7 @@ export type {
   MediaCreditPerson,
   MediaPlayer,
   MediaPlayerContext,
+  MediaPlayerEmbed,
   MediaProfession,
   MediaResponse,
   MediaSort,
@@ -99,6 +100,7 @@ export {
   createSearchJsonLd,
 } from "./lib/media-json-ld"
 export { createGenreSlug, createMediaSlug, parseMediaId } from "./lib/slug"
+export { VIBIX_PLAYER_THEME } from "./lib/vibix-theme"
 export {
   getRegionBySlug,
   isMediaRegionSlug,

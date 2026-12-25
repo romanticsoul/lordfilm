@@ -95,12 +95,27 @@ export type MediaSuggestion = Pick<
   "id" | "slug" | "title" | "year" | "type" | "poster" | "ratingAverage"
 >
 
-export type MediaPlayer = {
-  id: number
-  provider: string
-  name: string
-  url: string
+export type MediaPlayerEmbed = {
+  publisherId: string
+  contentType: "movie" | "series" | "kp" | "imdb"
+  contentId: string
 }
+
+export type MediaPlayer =
+  | {
+      id: number
+      provider: string
+      name: string
+      kind: "iframe"
+      url: string
+    }
+  | {
+      id: number
+      provider: string
+      name: string
+      kind: "embed"
+      embed: MediaPlayerEmbed
+    }
 
 export type MediaPlayerContext = {
   kinopoiskId: number

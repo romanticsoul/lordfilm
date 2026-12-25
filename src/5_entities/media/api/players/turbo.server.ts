@@ -1,5 +1,5 @@
 import type { MediaPlayerContext } from "../../model/types"
-import type { PlayerProvider } from "./types"
+import type { MediaPlayerSource, PlayerProvider } from "./types"
 
 const DEFAULT_TURBO_EMBED_URL = "https://4b377be3.obrut.show/embed/yEjM"
 
@@ -13,9 +13,9 @@ function getTurboEmbedUrl(): string {
 export const turboProvider: PlayerProvider = {
   id: "turbo",
   name: "Turbo",
-  resolve({ kinopoiskId }: MediaPlayerContext) {
+  resolve({ kinopoiskId }: MediaPlayerContext): MediaPlayerSource[] {
     if (!Number.isSafeInteger(kinopoiskId) || kinopoiskId <= 0) return []
 
-    return [`${getTurboEmbedUrl()}/kinopoisk/${kinopoiskId}`]
+    return [{ kind: "iframe", url: `${getTurboEmbedUrl()}/kinopoisk/${kinopoiskId}` }]
   },
 }
